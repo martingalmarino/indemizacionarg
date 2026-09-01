@@ -1,222 +1,136 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Card, CardContent } from '@/components/Card';
-import { Button } from '@/components/Button';
-import { Check, AlertTriangle } from 'lucide-react';
+import { GuideLayout, GuideSection } from '@/components/GuideLayout';
+import { Callout } from '@/components/guide/Callout';
+import { FaqAccordion } from '@/components/guide/FaqAccordion';
+import { CONTENT_UPDATED, CONTENT_UPDATED_ISO } from '@/lib/guides';
+import { EXAMPLE_CON_PREAVISO, EXAMPLE_SIN_CAUSA, runExample } from '@/lib/examples';
+import { formatCurrency } from '@/lib/calc';
 
 export const metadata: Metadata = {
-  title: 'Preaviso Laboral en Argentina: Todo lo que Necesitás Saber',
+  title: 'Preaviso laboral en Argentina',
   description:
-    'Guía completa sobre el preaviso laboral en Argentina. Plazos, indemnización sustitutiva y derechos del trabajador.',
+    'Artículos 231 a 233 LCT: plazos de 1 y 2 meses, indemnización sustitutiva, integración del mes, licencia para buscar empleo y preaviso del trabajador.',
 };
 
 export default function PreavisoPage() {
+  const sinAviso = runExample(EXAMPLE_SIN_CAUSA);
+  const conAviso = runExample(EXAMPLE_CON_PREAVISO);
+
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <article className="prose prose-lg max-w-none">
-        <h1>Preaviso Laboral en Argentina: Guía Completa</h1>
-
-        <p className="text-xl text-gray-600 mb-8">
-          Entendé todo sobre el preaviso laboral: plazos, indemnización sustitutiva y tus
-          derechos según la Ley de Contrato de Trabajo.
-        </p>
-
-        <h2>¿Qué es el preaviso?</h2>
+    <GuideLayout
+      slug="preaviso"
+      title="Preaviso laboral"
+      highlight="plazos, sustitutiva e integración"
+      description="El preaviso es tiempo de aviso, no un extra caprichoso. Si el empleador no lo otorga en un despido sin causa, se paga en dinero. Esta guía no vuelve a explicar el Art. 245."
+      updated={CONTENT_UPDATED}
+      updatedIso={CONTENT_UPDATED_ISO}
+      toc={[
+        { href: '#que-es', label: 'Qué es' },
+        { href: '#plazos', label: 'Plazos Art. 231' },
+        { href: '#sustitutiva', label: 'Sustitutiva' },
+        { href: '#integracion', label: 'Integración del mes' },
+        { href: '#trabajador', label: 'Si avisás vos' },
+        { href: '#faq', label: 'Preguntas' },
+      ]}
+    >
+      <GuideSection id="que-es" title="Para qué existe el preaviso">
         <p>
-          El preaviso es la <strong>notificación anticipada</strong> que debe dar una de
-          las partes de la relación laboral cuando decide finalizarla. Permite a la otra
-          parte prepararse para el cambio: el trabajador puede buscar otro empleo, y el
-          empleador puede buscar un reemplazo.
+          El preaviso (Arts. 231 y ss. LCT) obliga a avisar la extinción con anticipación para que
+          la otra parte se reorganice. En el despido, el trabajador busca empleo; en la renuncia, el
+          empleador cubre el puesto. No se confunde con la indemnización por antigüedad: podés tener
+          245 alto y preaviso en cero si te notificaron en tiempo y forma.
         </p>
+      </GuideSection>
 
-        <h2>Plazos de preaviso</h2>
-        <p>Según el Art. 231 de la LCT, los plazos son:</p>
-
-        <div className="not-prose my-6">
-          <Card>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between py-3 border-b">
-                  <div>
-                    <p className="font-semibold text-gray-900">Menos de 5 años</p>
-                    <p className="text-sm text-gray-600">de antigüedad</p>
-                  </div>
-                  <p className="text-2xl font-bold text-primary-600">1 mes</p>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <div>
-                    <p className="font-semibold text-gray-900">5 años o más</p>
-                    <p className="text-sm text-gray-600">de antigüedad</p>
-                  </div>
-                  <p className="text-2xl font-bold text-primary-600">2 meses</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      <GuideSection id="plazos" title="Plazos cuando avisa el empleador">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="bg-sand-100 rounded-btn px-4 py-4">
+            <p className="text-sm font-semibold text-ink-700">Menos de 5 años de antigüedad</p>
+            <p className="text-2xl font-black text-brand-600">1 mes</p>
+          </div>
+          <div className="bg-sand-100 rounded-btn px-4 py-4">
+            <p className="text-sm font-semibold text-ink-700">5 años o más</p>
+            <p className="text-2xl font-black text-brand-600">2 meses</p>
+          </div>
         </div>
-
-        <Card className="my-8 bg-blue-50 border-blue-200">
-          <CardContent>
-            <p className="text-sm text-blue-900 font-medium mb-2">
-              <Check className="inline-block mr-2" size={14} />
-              Importante
-            </p>
-            <p className="text-sm text-blue-800">
-              El plazo se cuenta desde el día siguiente al de la notificación hasta el
-              mismo día del mes siguiente.
-            </p>
-          </CardContent>
-        </Card>
-
-        <h2>Indemnización sustitutiva de preaviso</h2>
         <p>
-          Si el empleador decide <strong>no dar preaviso</strong> y finalizar la
-          relación de inmediato, debe pagar una indemnización equivalente al salario del
-          período de preaviso.
+          El cómputo corre desde el día siguiente al de la notificación. Un telegrama del 3 de marzo
+          con un mes de preaviso no vence el 3 de abril a las 00:01 de forma mágica: hay que mirar
+          el día correlativo y si cae hábil según la práctica del caso. Durante el preaviso
+          trabajado, el Art. 183 LCT reconoce{' '}
+          <strong>dos horas diarias</strong> (o un día semanal, según cómo se acuerde) para buscar
+          trabajo, a cargo del empleador.
         </p>
+        <Callout title="Período de prueba">
+          La Ley 27.742 y idas y vueltas posteriores tocaron el preaviso en la prueba. No asumas
+          “cero aviso” ni “un mes” sin mirar el texto vigente y tu fecha de ingreso. La guía de{' '}
+          <Link href="/guias/periodo-de-prueba" className="font-semibold underline">
+            período de prueba
+          </Link>{' '}
+          resume el escenario.
+        </Callout>
+      </GuideSection>
 
-        <h3>Fórmula de cálculo</h3>
-        <ul>
-          <li>Menos de 5 años: 1 mes de sueldo</li>
-          <li>5 años o más: 2 meses de sueldo</li>
-        </ul>
-
-        <p>Además, se debe sumar:</p>
-        <ul>
-          <li>
-            <strong>SAC sobre preaviso:</strong> El aguinaldo proporcional (preaviso / 12)
-          </li>
-          <li>
-            <strong>Integración del mes:</strong> Si el despido ocurre antes de fin de mes
-          </li>
-        </ul>
-
-        <h2>¿Quién debe dar preaviso?</h2>
-
-        <h3>Despido por parte del empleador</h3>
+      <GuideSection id="sustitutiva" title="Indemnización sustitutiva (no te hicieron trabajar el aviso)">
         <p>
-          El empleador debe dar preaviso o pagar la indemnización sustitutiva, salvo en
-          casos de:
+          Si el despido es sin causa y el empleador te corta el vínculo el mismo día, debe pagar el
+          salario del período de preaviso omitido: un mes o dos, según antigüedad. Encima corre el
+          SAC sobre ese preaviso (1/12). En el ejemplo de $1.500.000 y 6 años sin aviso, el preaviso
+          de la calculadora es {formatCurrency(sinAviso.preaviso)} y el SAC sobre preaviso{' '}
+          {formatCurrency(sinAviso.sacSobrePreaviso)}.
         </p>
-        <ul>
-          <li>Despido con causa justificada</li>
-          <li>Período de prueba (primeros 3 meses)</li>
-          <li>Trabajo eventual</li>
-        </ul>
-
-        <h3>Renuncia del trabajador</h3>
         <p>
-          El trabajador también debe dar preaviso al renunciar. Si no lo hace, el
-          empleador puede <strong>descontar</strong> de la liquidación final el monto
-          equivalente al preaviso no otorgado.
+          Contraste: mismo espíritu pero con preaviso otorgado (ejemplo 01/06/2018–30/04/2026,
+          $1.200.000). Preaviso e integración van a cero; el total baja a{' '}
+          {formatCurrency(conAviso.total)} porque no se indemniza el aviso que sí se cumplió. El 245
+          sigue.
         </p>
+      </GuideSection>
 
-        <Card className="my-8 bg-amber-50 border-amber-200">
-          <CardContent>
-            <p className="text-sm text-amber-900 font-medium mb-2">
-              <AlertTriangle className="inline-block mr-2" size={16} />
-              Atención
-            </p>
-            <p className="text-sm text-amber-800">
-              Si renunciás sin preaviso, el empleador puede descontar hasta un mes de
-              salario de tu liquidación final.
-            </p>
-          </CardContent>
-        </Card>
-
-        <h2>Cómo se notifica el preaviso</h2>
-        <p>El preaviso debe notificarse por escrito mediante:</p>
-        <ul>
-          <li>
-            <strong>Telegrama laboral:</strong> Forma más común y recomendada
-          </li>
-          <li>
-            <strong>Carta documento:</strong> También válida
-          </li>
-          <li>
-            <strong>Notificación en persona:</strong> Con testigos y constancia firmada
-          </li>
-          <li>
-            <strong>Medios digitales:</strong> Si están habilitados en el convenio
-          </li>
-        </ul>
-
-        <h2>Trabajo durante el preaviso</h2>
-
-        <h3>¿Debo trabajar durante el preaviso?</h3>
+      <GuideSection id="integracion" title="Integración del mes (Art. 233)">
         <p>
-          Sí, el trabajador debe continuar prestando servicios normalmente durante el
-          período de preaviso, salvo que el empleador lo releve de esa obligación.
+          Si el despido sin causa (y sin preaviso trabajado hasta fin de mes) cae a mitad de mes, se
+          pagan los días que faltan hasta el último día del mes calendario, más el impacto en SAC
+          cuando corresponde. La herramienta usa sueldo / 30 × días restantes. En el ejemplo del 15
+          de febrero de 2026, febrero tiene 28 días: 13 días × ($1.500.000 / 30) ={' '}
+          {formatCurrency(sinAviso.integrationMonth)}.
         </p>
-
-        <h3>Licencia para buscar empleo</h3>
         <p>
-          Durante el preaviso, el trabajador tiene derecho a{' '}
-          <strong>2 horas diarias</strong> pagas para buscar nuevo empleo. Puede optar
-          por tomarlas al inicio o al final de la jornada.
+          No es “un mes extra” entero. Si te despiden el último día del mes, la integración es cero.
         </p>
+      </GuideSection>
 
-        <h2>Casos especiales</h2>
-
-        <h3>Preaviso en trabajo a tiempo parcial</h3>
+      <GuideSection id="trabajador" title="Cuando el preaviso lo da el trabajador">
         <p>
-          Los mismos plazos se aplican, pero el monto de la indemnización se calcula
-          proporcionalmente al salario.
+          En la renuncia también hay plazos de aviso (más cortos en la LCT para el trabajador). Si
+          no los cumplís, el empleador puede descontar de la liquidación el equivalente. Eso no te
+          hace perder vacaciones ni SAC ya ganados. Detalle del egreso voluntario:{' '}
+          <Link href="/guias/renuncia" className="text-brand-600 font-semibold hover:underline">
+            guía de renuncia
+          </Link>
+          .
         </p>
+      </GuideSection>
 
-        <h3>Convenios colectivos</h3>
-        <p>
-          Algunos convenios colectivos establecen condiciones más favorables. Siempre
-          revisá tu convenio específico.
-        </p>
-
-        <h3>Período de prueba</h3>
-        <p>
-          Durante los primeros 3 meses no se requiere preaviso de ninguna de las partes.
-        </p>
-
-        <h2>Preguntas frecuentes</h2>
-
-        <h3>¿Puedo renunciar sin dar preaviso?</h3>
-        <p>
-          Sí, pero el empleador puede descontar el equivalente al preaviso de tu
-          liquidación final.
-        </p>
-
-        <h3>¿Qué pasa si me despiden estando de preaviso?</h3>
-        <p>
-          Si ya te notificaron el preaviso y te despiden antes de que finalice, debés
-          cobrar los días faltantes como indemnización.
-        </p>
-
-        <h3>¿El preaviso se cuenta en la antigüedad?</h3>
-        <p>
-          Sí, los días del preaviso (trabajado o indemnizado) se cuentan como tiempo de
-          servicio para el cálculo de antigüedad.
-        </p>
-
-        <Card className="my-8 bg-primary-50 border-primary-200">
-          <CardContent className="text-center py-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">
-              Calculá tu indemnización completa
-            </h3>
-            <p className="text-gray-700 mb-4">
-              Incluye preaviso, antigüedad, SAC y todos los conceptos
-            </p>
-            <Link href="/calculadora-indemnizacion">
-              <Button size="lg">Usar Calculadora</Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <div className="mt-12 p-6 bg-gray-100 rounded-lg">
-          <p className="text-sm text-gray-700">
-            <strong>Aviso Legal:</strong> Esta guía tiene fines informativos. Para casos
-            específicos, consultá con un abogado laboralista. Última actualización:
-            Febrero 2026.
-          </p>
-        </div>
-      </article>
-    </div>
+      <GuideSection id="faq" title="Preguntas de esta guía">
+        <FaqAccordion
+          items={[
+            {
+              q: '¿Un WhatsApp cuenta como preaviso?',
+              a: 'La notificación fehaciente clásica es telegrama laboral o carta documento. Un chat puede servir como indicio, no como reemplazo seguro. Si sos el trabajador, no dependas de un mensaje visto a las 23:50.',
+            },
+            {
+              q: '¿Puedo tomarme las dos horas al final de la jornada?',
+              a: 'La ley permite acordar el modo. Si el empleador se niega a toda licencia de búsqueda, eso se reclama; no dejes de ir a trabajar sin constancia.',
+            },
+            {
+              q: '¿El preaviso se paga junto con el 245?',
+              a: 'Van en el mismo recibo de egreso, en líneas distintas. No se “absorben” entre sí.',
+            },
+          ]}
+        />
+      </GuideSection>
+    </GuideLayout>
   );
 }

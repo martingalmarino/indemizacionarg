@@ -2,48 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Preguntas Frecuentes - Indemnización Laboral Argentina 2026',
+  title: 'Preguntas frecuentes sobre indemnización laboral',
   description:
-    'Respondemos todas tus dudas sobre indemnización por despido, cálculos, plazos y derechos laborales en Argentina.',
-};
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: '¿Cuánto tiempo tengo para reclamar mi indemnización por despido?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Tenés 2 años desde la fecha de despido para iniciar un reclamo judicial por indemnización. Sin embargo, es recomendable actuar lo antes posible.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Qué hago si mi empleador no me paga la indemnización?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Primero enviá un telegrama laboral intimando el pago. Si no responde, podés iniciar un reclamo en el Ministerio de Trabajo o una demanda judicial con un abogado laboralista.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿La indemnización por despido paga impuestos?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Las indemnizaciones por despido están exentas de Impuesto a las Ganancias hasta ciertos límites establecidos por AFIP. Generalmente, las indemnizaciones normales no pagan impuestos.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: '¿Cómo se calcula la antigüedad si trabajé menos de un año?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Si trabajaste más de 3 meses, se redondea a 1 año completo. Si trabajaste menos de 3 meses pero más del período de prueba, corresponde 1 mes de indemnización.',
-      },
-    },
-  ],
+    'Plazos para reclamar, impuestos, antigüedad, trabajo en negro, período de prueba y estado de la Ley 27.802.',
 };
 
 /* ── Íconos SVG inline ── */
@@ -111,7 +72,7 @@ const categories = [
       },
       {
         q: '¿Qué es el "mejor salario mensual"?',
-        a: 'Es la remuneración mensual más alta que cobraste en los últimos 12 meses, incluyendo: sueldo básico, horas extras habituales, comisiones, bonos regulares y viáticos sin comprobantes. Con la Reforma 2026, se excluyen algunos conceptos variables.',
+        a: 'Es la remuneración mensual más alta habitual de los últimos 12 meses: básico, extras reiteradas, comisiones regulares. El detalle está en la guía del mejor sueldo. La simulación de reforma recorta un 15% de esa base; no es el régimen por defecto.',
       },
       {
         q: '¿Qué pasa si estaba "en negro" (no registrado)?',
@@ -129,21 +90,21 @@ const categories = [
       },
       {
         q: '¿Cómo afecta el período de prueba?',
-        a: 'Durante los primeros 3 meses (período de prueba), cualquiera de las partes puede finalizar la relación laboral sin indemnización. Después del período de prueba, sí corresponde indemnización.',
+        a: 'Durante el período de prueba (plazos según tamaño de empresa, Ley 27.742; ya no es siempre “3 meses”), el empleador puede extinguir sin Art. 245. Igual se liquidan días, SAC y vacaciones. Después de vencida la prueba, el 245 sí corre.',
       },
     ],
   },
   {
     id: 'reforma',
-    label: 'Sobre la Reforma 2026',
+    label: 'Sobre la Ley 27.802 (reforma 2026)',
     items: [
       {
         q: '¿Me afecta la Reforma Laboral 2026?',
-        a: 'La reforma se aplica principalmente a relaciones laborales iniciadas desde enero 2026. Si ya estabas trabajando antes, seguís con el régimen tradicional, salvo que ambas partes acuerden aplicar la nueva normativa por escrito.',
+        a: 'La Ley 27.802 sancionó cambios a la base del Art. 245, entre otros. En marzo de 2026 una cautelar del fuero del trabajo suspendió muchos de esos artículos. Esta calculadora usa por defecto la LCT clásica. Si tu despido cayó en una ventana dudosa, consultá un abogado.',
       },
       {
-        q: '¿Cuánto menos cobro con la Reforma 2026?',
-        a: 'En promedio, la reducción es del 10-15% del monto total de indemnización, ya que se excluyen conceptos variables del cálculo. Usá nuestra calculadora con el "Modo Comparación" para ver tu caso específico.',
+        q: '¿Cuánto menos cobro con la simulación de reforma?',
+        a: 'El modo opcional recorta un 15% de la base como modelo de “sacar variables”. No es un porcentaje escrito así en la ley. Usá el modo comparación para ver tu caso y leé la guía de la reforma.',
       },
     ],
   },
@@ -166,6 +127,23 @@ const categories = [
     ],
   },
 ];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: categories.flatMap((cat) =>
+    cat.items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text:
+          item.a ??
+          [item.list?.prefix, ...(item.list?.items ?? [])].filter(Boolean).join(' '),
+      },
+    }))
+  ),
+};
 
 export default function FAQPage() {
   return (

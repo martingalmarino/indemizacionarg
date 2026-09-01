@@ -1,403 +1,206 @@
-'use client';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { CalculatorForm } from '@/components/CalculatorForm';
+import { ArticleByline } from '@/components/ArticleByline';
+import { LegalDisclaimer } from '@/components/LegalDisclaimer';
+import { Callout } from '@/components/guide/Callout';
+import { CONTENT_UPDATED, CONTENT_UPDATED_ISO, SITE_AUTHOR, SITE_URL } from '@/lib/guides';
+import { EXAMPLE_SIN_CAUSA, EXAMPLE_SIN_CAUSA_REFORM, runExample } from '@/lib/examples';
+import { formatCurrency } from '@/lib/calc';
 
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/Card';
-import { Share2, FileText, RefreshCw, Download } from 'lucide-react';
-import { Input, Select, Checkbox } from '@/components/FormFields';
-import { calculateIndemnization, formatCurrency } from '@/lib/calc';
-import { calculationInputSchema, type FormData, type CalculationOutput } from '@/lib/types';
-import { saveCalculation, loadLastCalculation, generateShareUrl, parseUrlParams } from '@/lib/utils';
-import { format } from 'date-fns';
+export const metadata: Metadata = {
+  title: 'Calculadora de indemnización por despido',
+  description:
+    'Calculá online la indemnización por despido en Argentina: Art. 245, preaviso, integración del mes, vacaciones y SAC. Ejemplo numérico y explicación de cada dato que pedimos.',
+  openGraph: {
+    title: 'Calculadora de indemnización por despido',
+    description:
+      'Herramienta gratuita con desglose de rubros según la LCT. Cálculo orientativo, sin registro.',
+    url: `${SITE_URL}/calculadora-indemnizacion`,
+  },
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Calculadora de indemnización laboral Argentina',
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Web',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'ARS' },
+  author: { '@type': 'Person', name: SITE_AUTHOR },
+  dateModified: CONTENT_UPDATED_ISO,
+  url: `${SITE_URL}/calculadora-indemnizacion`,
+};
 
 export default function CalculatorPage() {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [formData, setFormData] = useState<FormData>({
-    startDate: '',
-    endDate: '',
-    bestMonthlySalary: '',
-    dismissalType: 'without_cause',
-    preavisoGiven: false,
-    includeVariableConcepts: true,
-    applyReform2026: false,
-  });
-  // Display value for the salary field (formatted with dots)
-  const [salaryDisplay, setSalaryDisplay] = useState('');
-  const [result, setResult] = useState<CalculationOutput | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [comparisonMode, setComparisonMode] = useState(false);
-  const [comparisonResult, setComparisonResult] = useState<CalculationOutput | null>(null);
-
-  // Load data from URL or localStorage on mount
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const searchParams = new URLSearchParams(window.location.search);
-      const urlParams = parseUrlParams(searchParams);
-      
-      if (urlParams) {
-        setFormData(prev => ({ ...prev, ...urlParams }));
-        if (urlParams.bestMonthlySalary) {
-          setSalaryDisplay(Number(urlParams.bestMonthlySalary).toLocaleString('es-AR', { maximumFractionDigits: 0 }));
-        }
-      } else {
-        const lastCalc = loadLastCalculation();
-        if (lastCalc) {
-          setFormData(lastCalc);
-          if (lastCalc.bestMonthlySalary) {
-            setSalaryDisplay(Number(lastCalc.bestMonthlySalary).toLocaleString('es-AR', { maximumFractionDigits: 0 }));
-          }
-        }
-      }
-    }
-  }, []);
-
-  // Format a numeric string with thousand-separator dots (Argentine convention)
-  const formatSalary = (raw: string): string => {
-    const digits = raw.replace(/\D/g, '');
-    if (!digits) return '';
-    return Number(digits).toLocaleString('es-AR', { maximumFractionDigits: 0 });
-  };
-
-  const handleSalaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Allow only digits and dots while typing
-    const typed = e.target.value.replace(/[^\d.]/g, '');
-    // Keep raw digits for state
-    const raw = typed.replace(/\./g, '');
-    setSalaryDisplay(formatSalary(raw));
-    setFormData((prev) => ({ ...prev, bestMonthlySalary: raw }));
-  };
-
-  const validateStep1 = (): boolean => {
-    const newErrors: Record<string, string> = {};
-
-    if (!formData.startDate) {
-      newErrors.startDate = 'La fecha de inicio es requerida';
-    }
-    if (!formData.endDate) {
-      newErrors.endDate = 'La fecha de finalización es requerida';
-    }
-    if (!formData.bestMonthlySalary || Number(formData.bestMonthlySalary) <= 0) {
-      newErrors.bestMonthlySalary = 'Ingresá un salario válido';
-    }
-
-    if (formData.startDate && formData.endDate && new Date(formData.startDate) >= new Date(formData.endDate)) {
-      newErrors.endDate = 'La fecha de fin debe ser posterior a la de inicio';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleNext = () => {
-    if (step === 1 && validateStep1()) {
-      setStep(2);
-    } else if (step === 2) {
-      calculateResult();
-      setStep(3);
-    }
-  };
-
-  const handleBack = () => {
-    if (step > 1) {
-      setStep((prev) => (prev - 1) as 1 | 2);
-    }
-  };
-
-  const calculateResult = () => {
-    try {
-      const input = {
-        ...formData,
-        bestMonthlySalary: Number(formData.bestMonthlySalary),
-      };
-
-      const validated = calculationInputSchema.parse(input);
-      const calculation = calculateIndemnization(validated);
-      setResult(calculation);
-      saveCalculation(formData);
-
-      // If comparison mode, calculate with opposite reform setting
-      if (comparisonMode) {
-        const comparisonInput = { ...validated, applyReform2026: !validated.applyReform2026 };
-        const comparisonCalc = calculateIndemnization(comparisonInput);
-        setComparisonResult(comparisonCalc);
-      }
-    } catch (error) {
-      console.error('Calculation error:', error);
-      setErrors({ general: 'Error en el cálculo. Verificá los datos ingresados.' });
-    }
-  };
-
-  const handleShare = () => {
-    const url = generateShareUrl(formData);
-    if (navigator.share) {
-      navigator.share({ title: 'Mi Cálculo de Indemnización', url });
-    } else {
-      navigator.clipboard.writeText(url);
-      alert('Enlace copiado al portapapeles');
-    }
-  };
-
-  const handleDownloadPDF = () => {
-    // Simplified PDF generation - in production use a proper library
-    window.print();
-  };
-
-  const resetCalculator = () => {
-    setStep(1);
-    setResult(null);
-    setComparisonResult(null);
-    setErrors({});
-    setSalaryDisplay('');
-  };
+  const tradicional = runExample(EXAMPLE_SIN_CAUSA);
+  const reforma = runExample(EXAMPLE_SIN_CAUSA_REFORM);
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div className="text-center mb-8 sm:mb-12">
-        <h1 className="text-3xl sm:text-4xl font-black text-ink-900 mb-3 tracking-tight">
-          Calculadora de Indemnización
-        </h1>
-        <p className="text-base sm:text-lg text-ink-500">
-          Completá los datos para calcular tu indemnización por despido
-        </p>
-      </div>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="bg-white">
+        <div className="bg-sand-100 border-b border-ink-100">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <p className="text-xs font-bold text-ink-400 uppercase tracking-widest mb-3">
+              Herramienta · LCT
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight mb-4">
+              Calculadora de indemnización por despido
+            </h1>
+            <p className="text-lg text-ink-500 leading-relaxed mb-3">
+              Completá fechas, el mejor sueldo mensual bruto y el tipo de egreso. La herramienta
+              estima antigüedad (Art. 245), preaviso, SAC sobre preaviso, integración del mes,
+              vacaciones proporcionales y SAC del semestre. Es un número orientativo: no sustituye
+              el recibo de liquidación ni el criterio de un abogado.
+            </p>
+            <ArticleByline updated={CONTENT_UPDATED} />
+          </div>
+        </div>
 
-      {/* Progress Indicator */}
-      <div className="flex justify-center mb-8">
-        <div className="flex items-center gap-2 sm:gap-4">
-          {[
-            { n: 1, label: 'Datos' },
-            { n: 2, label: 'Opciones' },
-            { n: 3, label: 'Resultado' },
-          ].map((s, idx) => (
-            <div key={s.n} className="flex items-center">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div
-                  className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${
-                    s.n === step
-                      ? 'bg-brand-500 text-white'
-                      : s.n < step
-                      ? 'bg-brand-100 text-brand-700'
-                      : 'bg-ink-100 text-ink-400'
-                  }`}
-                >
-                  {s.n}
-                </div>
-                <span className={`hidden sm:block text-xs font-semibold ${s.n === step ? 'text-ink-900' : 'text-ink-400'}`}>{s.label}</span>
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <CalculatorForm />
+        </div>
+
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-12">
+          <article className="space-y-10">
+            <section>
+              <h2 className="text-2xl font-black text-ink-900 tracking-tight mb-4 pb-3 border-b border-ink-100">
+                Qué datos pedimos y por qué
+              </h2>
+              <p className="text-ink-600 leading-relaxed mb-4">
+                La fecha de inicio y la de egreso definen la antigüedad. La LCT redondea el último
+                tramo: si la fracción supera tres meses, se cuenta un año más para el Art. 245. Un
+                contrato del 15 de enero de 2020 al 15 de febrero de 2026 da seis años y un mes: la
+                fracción no supera tres meses, así que la herramienta usa <strong>6 años</strong>.
+              </p>
+              <p className="text-ink-600 leading-relaxed mb-4">
+                El “mejor salario mensual” no es el último recibo si hubo un mes más alto en el año.
+                Es la remuneración mensual <em>normal y habitual</em> más elevada de los últimos
+                doce meses. Incluí básico, extras que se reiteran, comisiones regulares y adicionales
+                remunerativos. Dejá afuera viáticos con comprobante, reintegros y no remunerativos
+                de convenio si tu caso los tiene. El detalle está en la guía del{' '}
+                <Link href="/guias/mejor-sueldo-normal-habitual" className="text-brand-600 font-semibold hover:underline">
+                  mejor sueldo normal y habitual
+                </Link>
+                .
+              </p>
+              <p className="text-ink-600 leading-relaxed">
+                El tipo de egreso cambia el resultado de raíz. En despido <strong>sin causa</strong>{' '}
+                entran Art. 245 y, si no hubo aviso, preaviso e integración. En{' '}
+                <Link href="/guias/despido-con-causa" className="text-brand-600 font-semibold hover:underline">
+                  despido con causa
+                </Link>{' '}
+                o{' '}
+                <Link href="/guias/renuncia" className="text-brand-600 font-semibold hover:underline">
+                  renuncia
+                </Link>{' '}
+                esos rubros quedan en cero; igual se estiman vacaciones y SAC proporcionales del
+                período trabajado.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-black text-ink-900 tracking-tight mb-4 pb-3 border-b border-ink-100">
+                Ejemplo trabajado (mismo motor que el formulario)
+              </h2>
+              <p className="text-ink-600 leading-relaxed mb-4">
+                Caso: ingreso el 15/01/2020, egreso el 15/02/2026, mejor sueldo bruto $1.500.000,
+                despido sin causa, sin preaviso, régimen tradicional (casilla de reforma apagada).
+              </p>
+              <div className="border border-ink-100 rounded-card overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead className="bg-sand-100 text-left">
+                    <tr>
+                      <th className="px-4 py-3 font-bold text-ink-800">Rubro</th>
+                      <th className="px-4 py-3 font-bold text-ink-800 text-right">Monto</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ink-100">
+                    {tradicional.breakdown.map((row) => (
+                      <tr key={row.concept}>
+                        <td className="px-4 py-3 text-ink-600">
+                          {row.concept}
+                          <span className="block text-xs text-ink-400">{row.description}</span>
+                        </td>
+                        <td className="px-4 py-3 text-right font-semibold text-ink-900 whitespace-nowrap">
+                          {formatCurrency(row.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="bg-brand-50">
+                      <td className="px-4 py-3 font-black text-ink-900">Total estimado</td>
+                      <td className="px-4 py-3 text-right font-black text-brand-600 whitespace-nowrap">
+                        {formatCurrency(tradicional.total)}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
-              {idx < 2 && (
-                <div className={`w-8 sm:w-16 h-0.5 mx-1 sm:mx-2 transition-colors ${s.n < step ? 'bg-brand-500' : 'bg-ink-200'}`} />
-              )}
-            </div>
-          ))}
+              <p className="text-ink-600 leading-relaxed mt-4">
+                Si activás la simulación de la Ley 27.802, el mismo caso da{' '}
+                <strong>{formatCurrency(reforma.total)}</strong> porque la herramienta reduce la base
+                un 15% (modelo de conceptos variables). Ese porcentaje no está escrito así en la
+                ley: es una aproximación del código. Además, el Art. 51 de la Ley 27.802 —que
+                tocaba la base del Art. 245— fue suspendido por medida cautelar en marzo de 2026.
+                Por eso el valor por defecto es el régimen tradicional. Más contexto en la{' '}
+                <Link href="/guias/reforma-laboral-2026" className="text-brand-600 font-semibold hover:underline">
+                  guía de la reforma
+                </Link>
+                .
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-black text-ink-900 tracking-tight mb-4 pb-3 border-b border-ink-100">
+                Qué no incluye este cálculo
+              </h2>
+              <ul className="list-disc pl-5 space-y-2 text-ink-600">
+                <li>Horas extras, comisiones o plus del mes de egreso si no los metiste en el sueldo base.</li>
+                <li>Multas por trabajo no registrado, diferencias salariales o daños morales.</li>
+                <li>Topes de convenio o de la LCT cuando el sueldo supera el promedio de convenio.</li>
+                <li>Embargos, cuotas alimentarias o descuentos de recibo (el resultado es bruto de rubros de egreso).</li>
+                <li>Doble indemnización u otras normas especiales de un período puntual.</li>
+              </ul>
+              <Callout title="Trabajo en negro" variant="warning">
+                Si no hubo alta en AFIP/ANSES, el reclamo no es “correr esta calculadora con un
+                sueldo estimado y listo”. Hay rubros y pruebas distintas. Leé{' '}
+                <Link href="/guias/trabajo-en-negro" className="font-semibold underline">
+                  trabajo no registrado
+                </Link>
+                .
+              </Callout>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-black text-ink-900 tracking-tight mb-4 pb-3 border-b border-ink-100">
+                Cómo leer el resultado
+              </h2>
+              <p className="text-ink-600 leading-relaxed mb-4">
+                El total grande suma seis líneas. Si el preaviso figura en cero, o bien te avisaron
+                con la anticipación legal, o el egreso no es un despido sin causa. La integración
+                del mes solo aparece si te echaron antes del último día del mes calendario. Las
+                vacaciones usan la escala de 14/21/28/35 días según antigüedad y el tramo del año
+                hasta el egreso; el SAC usa los meses del semestre en curso.
+              </p>
+              <p className="text-ink-600 leading-relaxed">
+                Después del número: controlá plazos (en principio, liquidación en cuatro días
+                hábiles) y no firmes un acuerdo “en negro” sin homologación. El procedimiento está
+                en{' '}
+                <Link href="/guias/como-reclamar" className="text-brand-600 font-semibold hover:underline">
+                  cómo reclamar
+                </Link>{' '}
+                y el mapa de rubros en la{' '}
+                <Link href="/guias/indemnizacion-despido" className="text-brand-600 font-semibold hover:underline">
+                  guía de indemnización
+                </Link>
+                .
+              </p>
+            </section>
+          </article>
+          <LegalDisclaimer extra="Los montos de ejemplo se generan con el mismo código que el formulario." />
         </div>
       </div>
-
-      {/* Step 1: Basic Information */}
-      {step === 1 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Paso 1: Datos Básicos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              <Input
-                label="Fecha de inicio de la relación laboral"
-                type="date"
-                value={formData.startDate}
-                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                error={errors.startDate}
-              />
-
-              <Input
-                label="Fecha de finalización de la relación laboral"
-                type="date"
-                value={formData.endDate}
-                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                error={errors.endDate}
-              />
-
-              <Input
-                label="Mejor salario mensual (bruto en ARS)"
-                type="text"
-                inputMode="numeric"
-                placeholder="1.500.000"
-                value={salaryDisplay}
-                onChange={handleSalaryChange}
-                error={errors.bestMonthlySalary}
-                helperText="Ingresá el importe bruto. Separador de miles: punto (ej: 1.500.000)"
-              />
-
-              <Select
-                label="Tipo de despido"
-                value={formData.dismissalType}
-                onChange={(e) => setFormData({ ...formData, dismissalType: e.target.value as any })}
-                options={[
-                  { value: 'without_cause', label: 'Despido sin causa' },
-                  { value: 'with_cause', label: 'Despido con causa' },
-                  { value: 'resignation', label: 'Renuncia' },
-                ]}
-              />
-
-              <div className="flex justify-end pt-4">
-                <Button onClick={handleNext} size="lg">
-                  Siguiente
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Step 2: Additional Options */}
-      {step === 2 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Paso 2: Opciones Adicionales</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              <Checkbox
-                label="¿Te dieron preaviso?"
-                checked={formData.preavisoGiven}
-                onChange={(e) => setFormData({ ...formData, preavisoGiven: e.target.checked })}
-                helperText="Marcá si tu empleador te notificó con anticipación"
-              />
-
-              <Checkbox
-                label="Aplicar Reforma Laboral 2026"
-                checked={formData.applyReform2026}
-                onChange={(e) => setFormData({ ...formData, applyReform2026: e.target.checked })}
-                helperText="La reforma excluye conceptos variables del cálculo (~15% reducción)"
-              />
-
-              <Checkbox
-                label="Modo comparación"
-                checked={comparisonMode}
-                onChange={(e) => setComparisonMode(e.target.checked)}
-                helperText="Compará régimen tradicional vs Reforma 2026"
-              />
-
-              <div className="flex justify-between pt-4">
-                <Button onClick={handleBack} variant="outline">
-                  Atrás
-                </Button>
-                <Button onClick={handleNext} size="lg">
-                  Calcular
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Step 3: Results */}
-      {step === 3 && result && (
-        <div className="space-y-5">
-
-          {/* ── Total ── */}
-          <div className="bg-brand-500 rounded-card px-8 py-10 text-center relative overflow-hidden">
-            {/* decorative circles */}
-            <div className="absolute -top-10 -right-10 w-48 h-48 bg-brand-400 rounded-full opacity-30 pointer-events-none" />
-            <div className="absolute -bottom-8 -left-8 w-36 h-36 bg-brand-600 rounded-full opacity-25 pointer-events-none" />
-            <div className="relative z-10">
-              <p className="text-white/70 text-sm font-semibold uppercase tracking-widest mb-3">
-                Indemnización Total
-              </p>
-              <p className="text-5xl sm:text-6xl font-black text-white mb-4 tracking-tight">
-                {formatCurrency(result.total)}
-              </p>
-              <span className="inline-block bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-pill">
-                Antigüedad: {result.seniorityYearsComputed} {result.seniorityYearsComputed === 1 ? 'año' : 'años'}
-                {result.seniorityMonths > 0 && `, ${result.seniorityMonths} ${result.seniorityMonths === 1 ? 'mes' : 'meses'}`}
-              </span>
-            </div>
-          </div>
-
-          {/* ── Desglose ── */}
-          <div className="bg-white border border-ink-100 rounded-card shadow-card overflow-hidden">
-            <div className="px-6 py-4 border-b border-ink-100">
-              <h3 className="font-black text-ink-900 text-lg tracking-tight">Desglose detallado</h3>
-            </div>
-            <div className="divide-y divide-ink-100">
-              {result.breakdown.map((item, index) => (
-                <div key={index} className="flex items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-4">
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-ink-900 text-sm leading-snug">{item.concept}</p>
-                    <p className="text-xs text-ink-400 mt-0.5 leading-snug">{item.description}</p>
-                  </div>
-                  <p className="font-black text-ink-900 text-sm sm:text-base flex-shrink-0">
-                    {formatCurrency(item.amount)}
-                  </p>
-                </div>
-              ))}
-            </div>
-            {/* Total row */}
-            <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 bg-brand-50 border-t-2 border-brand-200">
-              <p className="font-black text-ink-900">Total</p>
-              <p className="font-black text-brand-600 text-xl">{formatCurrency(result.total)}</p>
-            </div>
-
-            {result.metadata.notes.length > 0 && (
-              <div className="px-6 py-4 bg-amber-50 border-t border-amber-100">
-                <p className="font-bold text-ink-800 text-xs uppercase tracking-widest mb-2">Notas</p>
-                {result.metadata.notes.map((note, i) => (
-                  <p key={i} className="text-xs text-ink-600 leading-relaxed">• {note}</p>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* ── Comparación ── */}
-          {comparisonMode && comparisonResult && (
-            <div className="bg-white border border-ink-100 rounded-card shadow-card overflow-hidden">
-              <div className="px-6 py-4 border-b border-ink-100">
-                <h3 className="font-black text-ink-900 text-lg tracking-tight">Comparación: Tradicional vs Reforma 2026</h3>
-              </div>
-              <div className="p-4 sm:p-6">
-                <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4 mb-5">
-                  <div className="text-center p-5 bg-sand-100 rounded-card border border-ink-100">
-                    <p className="text-xs font-bold text-ink-400 uppercase tracking-widest mb-2">Régimen Tradicional</p>
-                    <p className="text-2xl font-black text-ink-900">
-                      {formatCurrency(formData.applyReform2026 ? comparisonResult.total : result.total)}
-                    </p>
-                  </div>
-                  <div className="text-center p-5 bg-brand-50 rounded-card border border-brand-100">
-                    <p className="text-xs font-bold text-brand-500 uppercase tracking-widest mb-2">Reforma 2026</p>
-                    <p className="text-2xl font-black text-brand-600">
-                      {formatCurrency(formData.applyReform2026 ? result.total : comparisonResult.total)}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-center bg-ink-50 rounded-btn py-3 px-4">
-                  <p className="text-sm text-ink-500">
-                    Diferencia:{' '}
-                    <span className="font-black text-ink-900">
-                      {formatCurrency(Math.abs(result.total - comparisonResult.total))}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── Acciones ── */}
-          <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-            <Button onClick={handleShare} variant="outline" className="w-full sm:w-auto justify-center">
-              <Share2 className="inline-block mr-2" size={15} />
-              Compartir
-            </Button>
-            <Button onClick={handleDownloadPDF} variant="outline" className="w-full sm:w-auto justify-center">
-              <FileText className="inline-block mr-2" size={15} />
-              Exportar PDF
-            </Button>
-            <Button onClick={resetCalculator} variant="ghost" className="w-full sm:w-auto justify-center">
-              <RefreshCw className="inline-block mr-2" size={15} />
-              Nuevo Cálculo
-            </Button>
-          </div>
-
-        </div>
-      )}
-    </div>
+    </>
   );
 }

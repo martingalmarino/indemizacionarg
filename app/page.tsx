@@ -4,7 +4,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Calculadora de Indemnización Laboral Argentina 2026 | Cálculo Exacto y Gratuito',
   description:
-    'Calculá tu indemnización por despido en Argentina con nuestra herramienta gratuita. Incluye Reforma Laboral 2026, antigüedad, preaviso, vacaciones y SAC. Actualizado con la legislación vigente.',
+    'Calculá tu indemnización por despido en Argentina con una herramienta gratuita: Art. 245, preaviso, vacaciones y SAC. Guías actualizadas a septiembre 2026.',
   openGraph: {
     title: 'Calculadora de Indemnización Laboral Argentina 2026',
     description:
@@ -123,7 +123,7 @@ export default function HomePage() {
             {/* Columna izquierda — texto */}
             <div className="py-12 sm:py-16 lg:py-24 pr-0 lg:pr-16 flex flex-col justify-center">
               <span className="inline-block bg-brand-50 text-brand-600 text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-pill mb-6 w-fit">
-                Actualizado · Reforma Laboral 2026
+                Actualizado · septiembre 2026
               </span>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-black text-ink-900 leading-[1.08] tracking-tight mb-5">
@@ -146,10 +146,10 @@ export default function HomePage() {
                   Calcular mi indemnización
                 </Link>
                 <Link
-                  href="/guias/indemnizacion-despido"
+                  href="/guias"
                   className="inline-flex items-center justify-center gap-2 border border-ink-300 hover:border-ink-500 text-ink-700 font-semibold px-7 py-3.5 rounded-btn text-base transition-colors"
                 >
-                  Ver guía completa
+                  Ver todas las guías
                 </Link>
               </div>
 
@@ -213,7 +213,7 @@ export default function HomePage() {
       <div className="bg-brand-500">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-white text-sm font-semibold">
-            <strong className="font-black">Nuevo:</strong> incluimos la Reforma Laboral 2026 y comparamos ambos regímenes automáticamente.
+            <strong className="font-black">Ley 27.802:</strong> el modo comparación simula una base más baja; el cálculo por defecto sigue la LCT clásica. Varios artículos de la reforma están suspendidos por cautelar.
           </p>
           <Link href="/guias/reforma-laboral-2026" className="text-white text-sm font-black underline underline-offset-2 flex-shrink-0 hover:no-underline">
             Conocer más →
@@ -248,7 +248,7 @@ export default function HomePage() {
                 num: '02',
                 icon: <IconSliders />,
                 title: 'Configurá opciones',
-                desc: 'Elegí si aplicar la Reforma 2026, si te dieron preaviso y el tipo de despido.',
+                desc: 'Indicá si te dieron preaviso, el tipo de egreso y, si querés, una simulación de la Ley 27.802.',
               },
               {
                 num: '03',
@@ -292,7 +292,7 @@ export default function HomePage() {
                 Calculamos todos los conceptos de la LCT
               </h2>
               <p className="text-ink-500 leading-relaxed mb-6">
-                Todos los rubros obligatorios según la Ley de Contrato de Trabajo, con soporte para la Reforma Laboral 2026.
+                Todos los rubros habituales de un despido sin causa según la LCT. El modo reforma es opcional y está explicado en su guía.
               </p>
               <Link
                 href="/guias/indemnizacion-despido"
@@ -356,7 +356,7 @@ export default function HomePage() {
               {[
                 { icon: <IconZap />,        label: 'Resultado inmediato', sub: 'Menos de 2 minutos' },
                 { icon: <IconShield />,     label: 'Sin registro', sub: 'No pedimos datos personales' },
-                { icon: <IconScale />,      label: 'Legalmente actualizado', sub: 'Reforma Laboral 2026' },
+                { icon: <IconScale />,      label: 'Cálculo orientativo', sub: 'Según la LCT' },
                 { icon: <IconSmartphone />, label: 'En tu celular', sub: 'Funciona en todos los dispositivos' },
               ].map((f) => (
                 <div key={f.label} className="bg-white/15 rounded-card border border-white/25 p-4 sm:p-5">
@@ -394,8 +394,8 @@ export default function HomePage() {
                 a: 'Se cuenta desde la fecha de inicio hasta la fecha de finalización. Si la fracción supera los 3 meses, se redondea al año superior para el cálculo de la indemnización.',
               },
               {
-                q: '¿Qué cambia con la Reforma Laboral 2026?',
-                a: 'La reforma modifica la base de cálculo excluyendo ciertos conceptos variables (aproximadamente el 15% del salario). Nuestra calculadora te permite comparar ambos regímenes automáticamente.',
+                q: '¿Qué pasa con la Reforma Laboral 2026?',
+                a: 'La Ley 27.802 modificó, entre otras cosas, la base del Art. 245. En marzo de 2026 una cautelar suspendió varios de esos artículos. La calculadora usa por defecto el régimen tradicional y ofrece una simulación opcional. El detalle está en la guía de la reforma.',
               },
               {
                 q: '¿Necesito registrarme para usar la calculadora?',
@@ -441,8 +441,8 @@ export default function HomePage() {
           <h2 className="text-2xl font-black text-ink-900 mb-8">¿Por qué usar nuestra calculadora?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              'Cálculo según la LCT vigente',
-              'Reforma Laboral 2026 incluida',
+              'Cálculo según la LCT',
+              'Simulación opcional Ley 27.802',
               'Desglose detallado por concepto',
               'Sin registro ni datos personales',
               'Funciona en celular y computadora',
@@ -475,9 +475,10 @@ export default function HomePage() {
             Art. 245: un salario mensual por cada año o fracción mayor a tres meses de servicio.
           </p>
           <p className="text-ink-500 leading-relaxed mb-4">
-            Con la <strong className="text-ink-800">Reforma Laboral 2026</strong>, se modifica la base de cálculo
-            salarial para ciertos conceptos. Nuestra herramienta calcula automáticamente ambos regímenes para
-            que conozcas la diferencia.
+            La <strong className="text-ink-800">Ley 27.802</strong> (reforma laboral 2026) tocó la
+            base de algunas indemnizaciones, pero parte de esa reforma está suspendida por medida
+            cautelar. Por eso el valor por defecto de la herramienta es el régimen tradicional de la
+            LCT, con una simulación opcional. Lo explicamos en la guía de la reforma.
           </p>
           <p className="text-ink-500 leading-relaxed">
             El cálculo es <strong className="text-ink-800">100% gratuito</strong>, rápido y no requiere registro.

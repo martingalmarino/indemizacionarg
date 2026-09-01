@@ -204,12 +204,11 @@ export function calculateIndemnization(
 
   const notes: string[] = [];
 
-  // 1. Antigüedad (Art. 245)
-  const antiguedadResult = calculateAntiguedad(
-    baseSalary,
-    seniorityYears,
-    input.applyReform2026
-  );
+  // 1. Antigüedad (Art. 245) — solo despido sin causa
+  const antiguedadResult =
+    input.dismissalType === 'without_cause'
+      ? calculateAntiguedad(baseSalary, seniorityYears, input.applyReform2026)
+      : { amount: 0, notes: ['No corresponde Art. 245: el egreso no es un despido sin causa.'] };
   const antiguedadCompensation = antiguedadResult.amount;
   notes.push(...antiguedadResult.notes);
 
@@ -266,7 +265,9 @@ export function calculateIndemnization(
     {
       concept: 'Indemnización por Antigüedad (Art. 245)',
       amount: antiguedadCompensation,
-      description: `${seniorityYears} ${seniorityYears === 1 ? 'año' : 'años'} de antigüedad`,
+      description: antiguedadCompensation > 0
+        ? `${seniorityYears} ${seniorityYears === 1 ? 'año' : 'años'} de antigüedad`
+        : 'No corresponde',
     },
     {
       concept: 'Preaviso',

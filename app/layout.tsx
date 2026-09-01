@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: '%s | Calculadora Indemnización Argentina',
   },
   description:
-    'Calculá tu indemnización por despido en Argentina de forma precisa y gratuita. Incluye Reforma Laboral 2026, antigüedad, preaviso, vacaciones y SAC. Herramienta actualizada con la legislación vigente.',
+    'Calculá tu indemnización por despido en Argentina de forma gratuita. Antigüedad (Art. 245), preaviso, vacaciones y SAC según la LCT, con guías explicativas.',
   keywords: [
     'calculadora indemnizacion laboral argentina',
     'indemnizacion por despido',
@@ -27,8 +27,8 @@ export const metadata: Metadata = {
     'preaviso',
     'antiguedad',
   ],
-  authors: [{ name: 'Calculadora Indemnización Argentina' }],
-  creator: 'Calculadora Indemnización Argentina',
+  authors: [{ name: 'Martín Galmarino', url: 'https://calculadoralaboral.com.ar/nosotros' }],
+  creator: 'Martín Galmarino',
   publisher: 'Calculadora Indemnización Argentina',
   icons: {
     icon: [
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     url: 'https://calculadoralaboral.com.ar',
     title: 'Calculadora de Indemnización Laboral Argentina 2026',
     description:
-      'Calculá tu indemnización por despido en Argentina. Incluye Reforma 2026, preaviso, vacaciones y más.',
+      'Calculá tu indemnización por despido en Argentina. Art. 245, preaviso, vacaciones y SAC según la LCT.',
     siteName: 'Calculadora Indemnización Argentina',
   },
   twitter: {
@@ -114,11 +114,14 @@ export default function RootLayout({
                 <a href="/calculadora-indemnizacion" className="text-sm text-ink-600 hover:text-ink-900 font-semibold px-3 py-2 rounded-md hover:bg-ink-50 transition-all">
                   Calculadora
                 </a>
-                <a href="/guias/indemnizacion-despido" className="text-sm text-ink-600 hover:text-ink-900 font-semibold px-3 py-2 rounded-md hover:bg-ink-50 transition-all">
+                <a href="/guias" className="text-sm text-ink-600 hover:text-ink-900 font-semibold px-3 py-2 rounded-md hover:bg-ink-50 transition-all">
                   Guías
                 </a>
                 <a href="/faq" className="text-sm text-ink-600 hover:text-ink-900 font-semibold px-3 py-2 rounded-md hover:bg-ink-50 transition-all">
                   FAQ
+                </a>
+                <a href="/nosotros" className="text-sm text-ink-600 hover:text-ink-900 font-semibold px-3 py-2 rounded-md hover:bg-ink-50 transition-all">
+                  Nosotros
                 </a>
                 <a
                   href="/calculadora-indemnizacion"
@@ -145,20 +148,22 @@ export default function RootLayout({
             <input type="checkbox" id="mobile-menu-toggle" className="hidden peer/menu" />
             <div className="hidden peer-checked/menu:block md:hidden bg-white border-t border-ink-100 px-4 py-3 space-y-1 shadow-lg">
               <a href="/calculadora-indemnizacion" className="flex items-center gap-3 text-sm font-semibold text-ink-700 hover:text-brand-500 px-3 py-3 rounded-md hover:bg-sand-50 transition-colors">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/></svg>
                 Calculadora
               </a>
-              <a href="/guias/indemnizacion-despido" className="flex items-center gap-3 text-sm font-semibold text-ink-700 hover:text-brand-500 px-3 py-3 rounded-md hover:bg-sand-50 transition-colors">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                Guía de indemnización
-              </a>
-              <a href="/guias/reforma-laboral-2026" className="flex items-center gap-3 text-sm font-semibold text-ink-700 hover:text-brand-500 px-3 py-3 rounded-md hover:bg-sand-50 transition-colors">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                Reforma Laboral 2026
+              <a href="/guias" className="flex items-center gap-3 text-sm font-semibold text-ink-700 hover:text-brand-500 px-3 py-3 rounded-md hover:bg-sand-50 transition-colors">
+                Guías
               </a>
               <a href="/faq" className="flex items-center gap-3 text-sm font-semibold text-ink-700 hover:text-brand-500 px-3 py-3 rounded-md hover:bg-sand-50 transition-colors">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                Preguntas Frecuentes
+                Preguntas frecuentes
+              </a>
+              <a href="/nosotros" className="flex items-center gap-3 text-sm font-semibold text-ink-700 hover:text-brand-500 px-3 py-3 rounded-md hover:bg-sand-50 transition-colors">
+                Nosotros
+              </a>
+              <a href="/contacto" className="flex items-center gap-3 text-sm font-semibold text-ink-700 hover:text-brand-500 px-3 py-3 rounded-md hover:bg-sand-50 transition-colors">
+                Contacto
+              </a>
+              <a href="/privacidad" className="flex items-center gap-3 text-sm font-semibold text-ink-700 hover:text-brand-500 px-3 py-3 rounded-md hover:bg-sand-50 transition-colors">
+                Privacidad
               </a>
               <div className="pt-2 pb-1 border-t border-ink-100 mt-2">
                 <a href="/calculadora-indemnizacion" className="block w-full text-center bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm px-5 py-3 rounded-btn transition-colors">
@@ -190,7 +195,7 @@ export default function RootLayout({
                     </div>
                   </div>
                   <p className="text-sm text-ink-400 leading-relaxed max-w-xs">
-                    Herramienta gratuita para calcular tu indemnización laboral en Argentina. Actualizado con la Reforma Laboral 2026.
+                    Calculadora gratuita de indemnización por despido en Argentina, con guías sobre LCT, liquidación y reclamos. Cálculos orientativos.
                   </p>
                 </div>
                 <div>
@@ -198,9 +203,9 @@ export default function RootLayout({
                   <ul className="space-y-2.5 text-sm">
                     {[
                       ['/calculadora-indemnizacion', 'Calculadora'],
-                      ['/guias/indemnizacion-despido', 'Guía de Indemnización'],
-                      ['/guias/reforma-laboral-2026', 'Reforma Laboral 2026'],
-                      ['/faq', 'Preguntas Frecuentes'],
+                      ['/guias', 'Todas las guías'],
+                      ['/faq', 'Preguntas frecuentes'],
+                      ['/nosotros', 'Quiénes somos'],
                     ].map(([href, label]) => (
                       <li key={href}>
                         <a href={href} className="text-ink-400 hover:text-brand-400 transition-colors">{label}</a>
@@ -210,8 +215,19 @@ export default function RootLayout({
                 </div>
                 <div>
                   <h4 className="text-white font-bold mb-4 text-xs uppercase tracking-widest">Legal</h4>
-                  <p className="text-xs text-ink-500 leading-relaxed">
-                    Cálculos estimativos y orientativos. No constituyen asesoramiento legal. Consultá con un abogado laboralista.
+                  <ul className="space-y-2.5 text-sm">
+                    {[
+                      ['/privacidad', 'Privacidad'],
+                      ['/terminos', 'Términos'],
+                      ['/contacto', 'Contacto'],
+                    ].map(([href, label]) => (
+                      <li key={href}>
+                        <a href={href} className="text-ink-400 hover:text-brand-400 transition-colors">{label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-xs text-ink-500 leading-relaxed mt-4">
+                    Cálculos estimativos. No constituyen asesoramiento legal.
                   </p>
                 </div>
                 <div>
@@ -231,8 +247,8 @@ export default function RootLayout({
               </div>
               <div className="pt-7 flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-left">
                 <p className="text-xs text-ink-600">© 2026 Calculadora Indemnización Argentina. Todos los derechos reservados.</p>
-                <p className="text-xs text-ink-500">Desarrollado por <a href="mailto:m.galmarino@gmail.com" className="hover:text-brand-400 transition-colors">Martín Galmarino</a> 🤖</p>
-                <p className="text-xs text-ink-600">Actualizado: Febrero 2026</p>
+                <p className="text-xs text-ink-500">Desarrollado por <a href="/nosotros" className="hover:text-brand-400 transition-colors">Martín Galmarino</a></p>
+                <p className="text-xs text-ink-600">Actualizado: septiembre 2026</p>
               </div>
             </div>
           </footer>
