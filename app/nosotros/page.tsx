@@ -35,8 +35,8 @@ export default function NosotrosPage() {
       <section>
         <h2 className="text-xl font-black text-ink-900 mb-3">Quién lo mantiene</h2>
         <p>
-          El sitio lo desarrolla y edita <strong className="text-ink-800">{SITE_AUTHOR}</strong>,
-          programador en Argentina. No soy abogado ni represento a un estudio jurídico. Las fórmulas
+          Los contenidos del sitio están a cargo de <strong className="text-ink-800">{SITE_AUTHOR}</strong>.
+          El sitio no ofrece asesoramiento jurídico ni representa a un estudio jurídico. Las fórmulas
           salen de la LCT (artículos 231, 232, 233, 245, 156 y el régimen de SAC) y de cómo las
           aplica el motor en{' '}
           <Link href="/calculadora-indemnizacion" className="text-brand-600 hover:underline">
@@ -46,7 +46,7 @@ export default function NosotrosPage() {
           cada página.
         </p>
         <p className="mt-4">
-          También publico otras calculadoras de uso cotidiano en Argentina (patentes, alquileres).
+          También publicamos otras calculadoras de uso cotidiano en Argentina (patentes, alquileres).
           El criterio es el mismo: números transparentes y texto que se pueda contrastar con la
           norma.
         </p>
@@ -87,7 +87,7 @@ export default function NosotrosPage() {
       <section>
         <h2 className="text-xl font-black text-ink-900 mb-3">Contacto</h2>
         <p>
-          Escribime a{' '}
+          Escribinos a{' '}
           <a href={`mailto:${SITE_EMAIL}`} className="text-brand-600 hover:underline">
             {SITE_EMAIL}
           </a>{' '}
@@ -95,7 +95,7 @@ export default function NosotrosPage() {
           <Link href="/contacto" className="text-brand-600 hover:underline">
             contacto
           </Link>
-          . No respondo consultas jurídicas de casos particulares; para eso hace falta un
+          . No respondemos consultas jurídicas de casos particulares; para eso hace falta un
           laboralista.
         </p>
       </section>
