@@ -58,8 +58,7 @@ export default function TerminosPage() {
       <section>
         <h2 className="text-xl font-black text-ink-900 mb-3">5. Propiedad intelectual</h2>
         <p>
-          Textos, diseño y código de la interfaz son de Martín Galmarino / Calculadora Indemnización
-          Argentina, salvo marcas de terceros (por ejemplo, Google). La LCT y las leyes citadas son
+          Textos, diseño y código de la interfaz son de Calculadora Laboral, salvo marcas de terceros (por ejemplo, Google). La LCT y las leyes citadas son
           de dominio público en cuanto al texto normativo.
         </p>
       </section>
