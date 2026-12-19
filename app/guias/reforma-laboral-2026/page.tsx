@@ -59,7 +59,7 @@ export default function ReformaPage() {
         </p>
         <p>
           El Estado apeló. El mapa puede cambiar. Por eso cada cálculo de este sitio arranca en
-          régimen tradicional, y la casilla de reforma es una <strong>simulación</strong>, no un
+          régimen tradicional, y la comparación de bases es una <strong>simulación</strong>, no un
           “régimen vigente automático”.
         </p>
         <Callout variant="warning" title="No es asesoramiento sobre tu juicio">
@@ -71,7 +71,7 @@ export default function ReformaPage() {
 
       <GuideSection id="calculadora" title="Qué significa el −15% en la herramienta">
         <p>
-          El código de la calculadora, si marcás “simular Ley 27.802”, multiplica la base por 0,85.
+          El código de la calculadora, si elegís comparar con una base 15 % menor, multiplica la base por 0,85.
           Es un modelo tosco de “sacar variables”, no el texto literal del artículo 51. En el
           ejemplo 15/01/2020–15/02/2026 con $1.500.000 sin preaviso:
         </p>
@@ -108,8 +108,8 @@ export default function ReformaPage() {
         <FaqAccordion
           items={[
             {
-              q: '¿Debo marcar siempre la casilla de reforma?',
-              a: 'No. El default es apagada, a propósito. Activala solo para comparar o si tu abogado te dice que en tu caso concreto se discute la base nueva.',
+              q: '¿Tengo que comparar las dos bases?',
+              a: 'No. La comparación es opcional y se abre desde el resultado. La reducción fija es solo una hipótesis del simulador.',
             },
             {
               q: '¿La cautelar es para todo el país?',

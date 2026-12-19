@@ -16,6 +16,7 @@ export const calculationInputSchema = z.object({
 export type CalculationInput = z.infer<typeof calculationInputSchema>;
 
 export type CalculationOutput = {
+  elapsed: { years?: number; months?: number; days?: number };
   seniorityYearsComputed: number;
   seniorityMonths: number;
   seniorityDays: number;

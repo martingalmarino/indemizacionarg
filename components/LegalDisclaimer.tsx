@@ -17,11 +17,11 @@ export function LegalDisclaimer({ extra }: { extra?: string }) {
         <line x1="12" y1="8" x2="12" y2="12" />
         <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
-      <p className="text-xs text-ink-600 leading-relaxed">
+      <p className="text-sm text-ink-600 leading-relaxed">
         <strong className="text-ink-800">Aviso legal:</strong> Este contenido es informativo y
         orientativo. No es asesoramiento jurídico ni reemplaza a un abogado laboralista. Los
         cálculos son estimaciones según la LCT y las opciones que elijas en la herramienta.{' '}
-        {extra} <span className="font-semibold">Última actualización: 1 de septiembre de 2026.</span>
+        {extra}
       </p>
     </div>
   );

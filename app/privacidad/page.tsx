@@ -6,7 +6,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Política de privacidad',
   description:
-    'Qué datos recolecta calculadoralaboral.com.ar, uso de localStorage, cookies, Google AdSense y cómo optar por no recibir anuncios personalizados.',
+    'Qué datos recolecta calculadoralaboral.com.ar, cálculos en tu dispositivo, cookies, Google AdSense y cómo optar por no recibir anuncios personalizados.',
 };
 
 export default function PrivacidadPage() {
@@ -23,9 +23,7 @@ export default function PrivacidadPage() {
         <ul className="list-disc pl-5 space-y-2 mt-3">
           <li>
             <strong className="text-ink-800">Datos que ingresás en la calculadora</strong> (fechas,
-            salario, tipo de egreso): se procesan en tu navegador. Una copia puede guardarse en{' '}
-            <code className="text-sm">localStorage</code> para recuperar el último cálculo. No se
-            envía a un servidor nuestro.
+            salario, tipo de egreso): se procesan en tu navegador. No guardamos el último cálculo en el almacenamiento local. El botón para compartir copia o envía un enlace a la herramienta sin los datos del formulario.
           </li>
           <li>
             <strong className="text-ink-800">Datos técnicos de hosting</strong> (IP, user-agent,
@@ -115,7 +113,7 @@ export default function PrivacidadPage() {
       <section>
         <h2 className="text-xl font-black text-ink-900 mb-3">5. Conservación y cesión</h2>
         <p>
-          El <code className="text-sm">localStorage</code> lo borrás vos desde el navegador. Los
+          Al abrir la calculadora intentamos borrar la copia local que conservaban versiones anteriores. Los
           correos se conservan el tiempo necesario para responder y luego se archivan o eliminan.
           No vendemos bases de datos. Google actúa como encargado/tercero respecto de AdSense.
         </p>

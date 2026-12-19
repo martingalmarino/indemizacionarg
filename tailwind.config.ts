@@ -9,15 +9,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Naranja Galicia — color DOMINANTE de marca
+        // Acciones y acentos
         brand: {
           50:  '#fff4ec',
           100: '#ffe4cc',
           200: '#ffca99',
           300: '#ffa85c',
           400: '#ff7d1a',
-          500: '#ff6600',   // naranja principal
-          600: '#e55500',
+          500: '#bc420f',   // naranja principal
+          600: '#a83b10',
           700: '#c24200',
           800: '#9a3500',
           900: '#7a2b00',
@@ -25,20 +25,20 @@ const config: Config = {
         // Gris oscuro para textos y headers
         ink: {
           50:  '#f5f5f5',
-          100: '#ebebeb',
-          200: '#d6d6d6',
+          100: '#d3ded8',
+          200: '#91a6a3',
           300: '#b8b8b8',
-          400: '#8f8f8f',
-          500: '#666666',
-          600: '#4d4d4d',
+          400: '#526965',
+          500: '#466563',
+          600: '#345450',
           700: '#333333',
-          800: '#1f1f1f',
-          900: '#111111',
+          800: '#173e3b',
+          900: '#103f3d',
         },
         // Fondo claro cálido para secciones alternadas
         sand: {
           50:  '#fdfaf6',
-          100: '#f9f3ec',
+          100: '#f8f8f2',
           200: '#f0e6d4',
         },
       },
@@ -48,7 +48,7 @@ const config: Config = {
       boxShadow: {
         'card':  '0 2px 12px 0 rgba(0,0,0,0.07)',
         'card-hover': '0 8px 24px 0 rgba(0,0,0,0.12)',
-        'btn':   '0 4px 14px 0 rgba(255,102,0,0.35)',
+        'btn':   '0 4px 14px 0 rgba(16,63,61,0.1)',
       },
       borderRadius: {
         'pill': '999px',

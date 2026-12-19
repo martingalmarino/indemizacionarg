@@ -24,8 +24,7 @@ export default function ContactoPage() {
           </a>
         </p>
         <p className="mt-3 text-sm">
-          Si el mensaje es sobre un cálculo concreto, incluí fechas, salario bruto que usaste y el
-          total que te dio la herramienta. Así puedo reproducir el caso.
+          Si detectaste un error, usá datos ficticios para describirlo. Evitá enviar recibos, documentos o información personal.
         </p>
       </section>
 

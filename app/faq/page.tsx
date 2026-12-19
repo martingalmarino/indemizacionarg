@@ -1,3 +1,4 @@
+import { CalculatorCta } from '@/components/CalculatorCta';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -6,20 +7,6 @@ export const metadata: Metadata = {
   description:
     'Plazos para reclamar, impuestos, antigüedad, trabajo en negro, período de prueba y estado de la Ley 27.802.',
 };
-
-/* ── Íconos SVG inline ── */
-const IconArrow = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-  </svg>
-);
-const IconCalc = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="4" y="2" width="16" height="20" rx="2" />
-    <line x1="8" y1="7" x2="16" y2="7" /><line x1="8" y1="11" x2="16" y2="11" />
-    <line x1="8" y1="15" x2="12" y2="15" />
-  </svg>
-);
 
 const categories = [
   {
@@ -163,16 +150,15 @@ export default function FAQPage() {
               <span className="text-ink-600">Preguntas Frecuentes</span>
             </div>
 
-            <span className="inline-block bg-brand-50 text-brand-600 text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-pill mb-5">
-              Actualizado · Febrero 2026
-            </span>
+            
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-ink-900 leading-tight tracking-tight mb-4">
-              Preguntas <span className="text-brand-500">Frecuentes</span>
+              Preguntas frecuentes
             </h1>
             <p className="text-lg text-ink-500 leading-relaxed max-w-2xl">
-              Resolvemos las dudas más comunes sobre indemnización por despido en Argentina
+              Resolvé tus dudas sobre indemnización y liquidación final en Argentina.
             </p>
+            <nav className="jump" aria-label="Temas">{categories.map(c=><a key={c.id} href={'#'+c.id}>{c.label}</a>)}</nav>
           </div>
         </div>
 
@@ -193,7 +179,7 @@ export default function FAQPage() {
                 {/* Accordions */}
                 <div className="divide-y divide-ink-100 border border-ink-100 rounded-card overflow-hidden">
                   {cat.items.map((item, idx) => (
-                    <details key={idx} className="group bg-white">
+                    <details key={idx} id={cat.id+"-"+idx} className="group bg-white">
                       <summary className="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer list-none hover:bg-sand-50 transition-colors">
                         <span className="font-bold text-ink-900 text-sm leading-snug">{item.q}</span>
                         <span className="flex-shrink-0 w-7 h-7 rounded-full border border-ink-200 group-open:bg-brand-500 group-open:border-brand-500 flex items-center justify-center transition-all">
@@ -244,30 +230,7 @@ export default function FAQPage() {
               </section>
             ))}
 
-            {/* ── CTA Banner ── */}
-            <section className="bg-brand-500 rounded-card p-8 sm:p-10 text-center relative overflow-hidden">
-              <div className="absolute -top-10 -right-10 w-48 h-48 bg-brand-400 rounded-full opacity-30 pointer-events-none" />
-              <div className="absolute -bottom-8 -left-8 w-36 h-36 bg-brand-600 rounded-full opacity-25 pointer-events-none" />
-              <div className="relative z-10">
-                <div className="inline-flex items-center justify-center w-12 h-12 bg-white/20 rounded-card mb-4 text-white">
-                  <IconCalc />
-                </div>
-                <h3 className="text-2xl font-black text-white mb-2 tracking-tight">
-                  ¿Listo para calcular tu indemnización?
-                </h3>
-                <p className="text-brand-100 mb-6 text-sm leading-relaxed">
-                  Usá nuestra calculadora gratuita y obtené el desglose detallado en menos de 2 minutos.
-                </p>
-                <Link
-                  href="/calculadora-indemnizacion"
-                  className="inline-flex items-center gap-2 bg-white hover:bg-brand-50 text-brand-600 font-black px-7 py-3.5 rounded-btn text-sm transition-colors shadow-xl"
-                >
-                  <IconCalc />
-                  Calcular Ahora
-                  <IconArrow />
-                </Link>
-              </div>
-            </section>
+            <CalculatorCta />
 
             {/* ── Aviso legal ── */}
             <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-card p-4">
@@ -277,7 +240,7 @@ export default function FAQPage() {
               <p className="text-xs text-ink-600 leading-relaxed">
                 <strong className="text-ink-800">Aviso Legal:</strong> Las respuestas son informativas y basadas en la
                 legislación vigente. Para casos específicos, consultá con un abogado laboralista.{' '}
-                <span className="font-semibold">Última actualización: Febrero 2026.</span>
+                
               </p>
             </div>
 

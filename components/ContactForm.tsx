@@ -41,7 +41,7 @@ export function ContactForm() {
         />
       </div>
       <Button type="submit" size="lg">
-        Enviar por email
+        Abrir mi correo
       </Button>
       <p className="text-xs text-ink-400">
         Se abre tu cliente de correo hacia {SITE_EMAIL}. No almacenamos el mensaje en un servidor propio.

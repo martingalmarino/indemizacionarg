@@ -1,7 +1,7 @@
 import {
-  differenceInDays,
+  intervalToDuration,
   differenceInMonths,
-  differenceInYears,
+
   getDaysInMonth,
   getDate,
   getMonth,
@@ -21,7 +21,7 @@ function calculateSeniority(startDate: Date, endDate: Date): {
   const totalMonths = differenceInMonths(endDate, startDate);
   const years = Math.floor(totalMonths / 12);
   const remainingMonths = totalMonths % 12;
-  const days = differenceInDays(endDate, startDate) - (totalMonths * 30);
+  const days = intervalToDuration({ start: startDate, end: endDate }).days ?? 0;
 
   return {
     years,
@@ -266,7 +266,7 @@ export function calculateIndemnization(
       concept: 'Indemnización por Antigüedad (Art. 245)',
       amount: antiguedadCompensation,
       description: antiguedadCompensation > 0
-        ? `${seniorityYears} ${seniorityYears === 1 ? 'año' : 'años'} de antigüedad`
+        ? `${seniorityYears} ${seniorityYears === 1 ? 'año' : 'años'} computados para este rubro`
         : 'No corresponde',
     },
     {
@@ -299,6 +299,7 @@ export function calculateIndemnization(
   ];
 
   return {
+    elapsed: intervalToDuration({start:startDate, end:endDate}),
     seniorityYearsComputed: seniorityYears,
     seniorityMonths: seniority.months,
     seniorityDays: seniority.days,

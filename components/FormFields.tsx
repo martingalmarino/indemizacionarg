@@ -15,7 +15,8 @@ export function Input({
   id,
   ...props
 }: InputProps) {
-  const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
+  const uid = React.useId();
+  const inputId = id || uid;
 
   return (
     <div className="w-full">
@@ -28,7 +29,7 @@ export function Input({
         </label>
       )}
       <input
-        id={inputId}
+        id={inputId} aria-invalid={!!error} aria-describedby={error || helperText ? inputId+"-hint" : undefined}
         className={cn(
           'w-full px-4 py-2.5 rounded-btn border text-ink-900 transition-colors',
           'focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500',
@@ -41,10 +42,10 @@ export function Input({
         {...props}
       />
       {error && (
-        <p className="mt-1.5 text-sm text-red-600">{error}</p>
+        <p id={inputId+"-hint"} className="mt-1.5 text-sm text-red-600">{error}</p>
       )}
       {helperText && !error && (
-        <p className="mt-1.5 text-sm text-ink-400">{helperText}</p>
+        <p id={inputId+"-hint"} className="mt-1.5 text-sm text-ink-400">{helperText}</p>
       )}
     </div>
   );
@@ -66,7 +67,8 @@ export function Select({
   id,
   ...props
 }: SelectProps) {
-  const selectId = id || `select-${Math.random().toString(36).substr(2, 9)}`;
+  const uid = React.useId();
+  const selectId = id || uid;
 
   return (
     <div className="w-full">
@@ -113,7 +115,8 @@ interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 export function Checkbox({ label, helperText, className, id, ...props }: CheckboxProps) {
-  const checkboxId = id || `checkbox-${Math.random().toString(36).substr(2, 9)}`;
+  const uid = React.useId();
+  const checkboxId = id || uid;
 
   return (
     <div className="flex items-start">

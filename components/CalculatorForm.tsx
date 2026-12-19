@@ -1,394 +1,154 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/Card';
-import { Share2, FileText, RefreshCw } from 'lucide-react';
-import { Input, Select, Checkbox } from '@/components/FormFields';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, Printer, Share2 } from 'lucide-react';
 import { calculateIndemnization, formatCurrency } from '@/lib/calc';
-import { calculationInputSchema, type FormData, type CalculationOutput } from '@/lib/types';
-import { saveCalculation, loadLastCalculation, generateShareUrl, parseUrlParams } from '@/lib/utils';
+import { parseSalary } from '@/lib/salary';
+import { calculationInputSchema, type CalculationInput, type CalculationOutput } from '@/lib/types';
+
+const choices = [
+  ['sin-causa','without_cause','Despido sin causa'],
+  ['con-causa','with_cause','Despido con causa'],
+  ['renuncia','resignation','Renuncia'],
+] as const;
+const dateLabel = (date:string) => date.split('-').reverse().join('/');
+const salaryLabel = (value:number) => value.toLocaleString('es-AR',{maximumFractionDigits:2});
+
+function duration({years=0,months=0,days=0}: CalculationOutput['elapsed']) {
+  return [[years,'año'],[months,'mes'],[days,'día']].filter(([n])=>n)
+    .map(([n,u])=>String(n)+' '+u+(n===1?'':u==='mes'?'es':'s')).join(', ') || '0 días';
+}
 
 export function CalculatorForm() {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [formData, setFormData] = useState<FormData>({
-    startDate: '',
-    endDate: '',
-    bestMonthlySalary: '',
-    dismissalType: 'without_cause',
-    preavisoGiven: false,
-    includeVariableConcepts: true,
-    applyReform2026: false,
-  });
-  // Display value for the salary field (formatted with dots)
-  const [salaryDisplay, setSalaryDisplay] = useState('');
-  const [result, setResult] = useState<CalculationOutput | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [comparisonMode, setComparisonMode] = useState(false);
-  const [comparisonResult, setComparisonResult] = useState<CalculationOutput | null>(null);
+  const [kind,setKind]=useState('');
+  const [start,setStart]=useState('');
+  const [end,setEnd]=useState('');
+  const [salary,setSalary]=useState('');
+  const [notice,setNotice]=useState('');
+  const [caseData,setCase]=useState<{input:CalculationInput; output:CalculationOutput}|null>(null);
+  const [comparison,setComparison]=useState<CalculationOutput|null>(null);
+  const [error,setError]=useState('');
+  const [status,setStatus]=useState('');
+  const title=useRef<HTMLHeadingElement>(null);
+  const [guided,setGuided]=useState(false);
 
-  // Load data from URL or localStorage on mount
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const searchParams = new URLSearchParams(window.location.search);
-      const urlParams = parseUrlParams(searchParams);
-      
-      if (urlParams) {
-        setFormData(prev => ({ ...prev, ...urlParams }));
-        if (urlParams.bestMonthlySalary) {
-          setSalaryDisplay(Number(urlParams.bestMonthlySalary).toLocaleString('es-AR', { maximumFractionDigits: 0 }));
-        }
-      } else {
-        const lastCalc = loadLastCalculation();
-        if (lastCalc) {
-          setFormData(lastCalc);
-          if (lastCalc.bestMonthlySalary) {
-            setSalaryDisplay(Number(lastCalc.bestMonthlySalary).toLocaleString('es-AR', { maximumFractionDigits: 0 }));
-          }
-        }
-      }
-    }
-  }, []);
-
-  // Format a numeric string with thousand-separator dots (Argentine convention)
-  const formatSalary = (raw: string): string => {
-    const digits = raw.replace(/\D/g, '');
-    if (!digits) return '';
-    return Number(digits).toLocaleString('es-AR', { maximumFractionDigits: 0 });
-  };
-
-  const handleSalaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Allow only digits and dots while typing
-    const typed = e.target.value.replace(/[^\d.]/g, '');
-    // Keep raw digits for state
-    const raw = typed.replace(/\./g, '');
-    setSalaryDisplay(formatSalary(raw));
-    setFormData((prev) => ({ ...prev, bestMonthlySalary: raw }));
-  };
-
-  const validateStep1 = (): boolean => {
-    const newErrors: Record<string, string> = {};
-
-    if (!formData.startDate) {
-      newErrors.startDate = 'La fecha de inicio es requerida';
-    }
-    if (!formData.endDate) {
-      newErrors.endDate = 'La fecha de finalización es requerida';
-    }
-    if (!formData.bestMonthlySalary || Number(formData.bestMonthlySalary) <= 0) {
-      newErrors.bestMonthlySalary = 'Ingresá un salario válido';
-    }
-
-    if (formData.startDate && formData.endDate && new Date(formData.startDate) >= new Date(formData.endDate)) {
-      newErrors.endDate = 'La fecha de fin debe ser posterior a la de inicio';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleNext = () => {
-    if (step === 1 && validateStep1()) {
-      setStep(2);
-    } else if (step === 2) {
-      calculateResult();
-      setStep(3);
-    }
-  };
-
-  const handleBack = () => {
-    if (step > 1) {
-      setStep((prev) => (prev - 1) as 1 | 2);
-    }
-  };
-
-  const calculateResult = () => {
+  useEffect(()=>{
+    const selectCase=()=>{
+      const item=choices.find(([hash])=>hash===location.hash.slice(1));
+      if(item){setKind(item[1]);setGuided(true);setNotice('');setCase(null);setComparison(null)}
+    };
+    selectCase();
+    window.addEventListener('hashchange',selectCase);
+    // Remove the old version's persistent copy on shared devices.
     try {
-      const input = {
-        ...formData,
-        bestMonthlySalary: Number(formData.bestMonthlySalary),
-      };
-
-      const validated = calculationInputSchema.parse(input);
-      const calculation = calculateIndemnization(validated);
-      setResult(calculation);
-      saveCalculation(formData);
-
-      // If comparison mode, calculate with opposite reform setting
-      if (comparisonMode) {
-        const comparisonInput = { ...validated, applyReform2026: !validated.applyReform2026 };
-        const comparisonCalc = calculateIndemnization(comparisonInput);
-        setComparisonResult(comparisonCalc);
-      }
-    } catch (error) {
-      console.error('Calculation error:', error);
-      setErrors({ general: 'Error en el cálculo. Verificá los datos ingresados.' });
+      localStorage.removeItem('lastCalculation');
+      localStorage.removeItem('lastCalculationDate');
+    } catch { /* Storage may be disabled. */ }
+    const url=new URL(location.href);
+    if(['startDate','endDate','bestMonthlySalary','dismissalType','preavisoGiven','applyReform2026','includeVariableConcepts'].some(key=>url.searchParams.has(key))){
+      history.replaceState(history.state,'',location.pathname+location.hash);
     }
-  };
+    return ()=>window.removeEventListener('hashchange',selectCase);
+  },[]);
 
-  const handleShare = () => {
-    const url = generateShareUrl(formData);
-    if (navigator.share) {
-      navigator.share({ title: 'Mi Cálculo de Indemnización', url });
-    } else {
-      navigator.clipboard.writeText(url);
-      alert('Enlace copiado al portapapeles');
+  function focusTitle(){
+    requestAnimationFrame(()=>{
+      title.current?.focus({preventScroll:true});
+      title.current?.scrollIntoView({block:'start'});
+    });
+  }
+  function edit(clear:boolean){
+    setCase(null);setComparison(null);setStatus('');setError('');
+    if(clear){
+      setGuided(false);
+      setKind('');setSalary('');setStart('');setEnd('');setNotice('');
+      history.replaceState(history.state,'',location.pathname);
     }
-  };
-
-  const handleDownloadPDF = () => {
-    // Simplified PDF generation - in production use a proper library
-    window.print();
-  };
-
-  const resetCalculator = () => {
-    setStep(1);
-    setResult(null);
-    setComparisonResult(null);
-    setErrors({});
-    setSalaryDisplay('');
-  };
-
-  return (
-    <div className="max-w-2xl mx-auto">
-
-      {/* Progress Indicator */}
-      <div className="flex justify-center mb-8">
-        <div className="flex items-center gap-2 sm:gap-4">
-          {[
-            { n: 1, label: 'Datos' },
-            { n: 2, label: 'Opciones' },
-            { n: 3, label: 'Resultado' },
-          ].map((s, idx) => (
-            <div key={s.n} className="flex items-center">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div
-                  className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${
-                    s.n === step
-                      ? 'bg-brand-500 text-white'
-                      : s.n < step
-                      ? 'bg-brand-100 text-brand-700'
-                      : 'bg-ink-100 text-ink-400'
-                  }`}
-                >
-                  {s.n}
-                </div>
-                <span className={`hidden sm:block text-xs font-semibold ${s.n === step ? 'text-ink-900' : 'text-ink-400'}`}>{s.label}</span>
-              </div>
-              {idx < 2 && (
-                <div className={`w-8 sm:w-16 h-0.5 mx-1 sm:mx-2 transition-colors ${s.n < step ? 'bg-brand-500' : 'bg-ink-200'}`} />
-              )}
-            </div>
-          ))}
-        </div>
+    focusTitle();
+  }
+  function submit(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(start>=end){document.getElementById('end-date')?.focus();return}
+    const amount=parseSalary(salary);
+    if(!amount){setError('Ingresá un importe positivo, por ejemplo 1.500.000,50.');document.getElementById('salary')?.focus();return}
+    try{
+      const input=calculationInputSchema.parse({
+        startDate:start,endDate:end,bestMonthlySalary:amount,dismissalType:kind,
+        preavisoGiven:kind==='without_cause' && notice==='yes',
+        applyReform2026:false,includeVariableConcepts:true,
+      });
+      const output=calculateIndemnization(input);
+      if(!Number.isFinite(output.total)) throw new Error();
+      setCase({input,output});setError('');focusTitle();
+    }catch{setError('Revisá las fechas y los datos para poder calcular.')}
+  }
+  async function share(){
+    const url=location.origin+'/calculadora-indemnizacion';
+    try{
+      if(navigator.share) await navigator.share({title:'Calculadora Laboral',url});
+      else {await navigator.clipboard.writeText(url);setStatus('Enlace copiado sin tus datos.')}
+    }catch(e){if((e as Error).name!=='AbortError')setStatus('Copiá este enlace: '+url)}
+  }
+  if(caseData){
+    const {input,output}=caseData;
+    return <section className="sheet result-sheet">
+      <div className="total">
+        <h2 ref={title} tabIndex={-1}>Total estimado en pesos argentinos</h2>
+        <strong>{formatCurrency(output.total)}</strong>
+        <div>{choices.find(c=>c[1]===kind)?.[2]}{kind==='without_cause' && (input.preavisoGiven?' · Con preaviso':' · Sin preaviso')}</div>
       </div>
-
-      {/* Step 1: Basic Information */}
-      {step === 1 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Paso 1: Datos Básicos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              <Input
-                label="Fecha de inicio de la relación laboral"
-                type="date"
-                value={formData.startDate}
-                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                error={errors.startDate}
-              />
-
-              <Input
-                label="Fecha de finalización de la relación laboral"
-                type="date"
-                value={formData.endDate}
-                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                error={errors.endDate}
-              />
-
-              <Input
-                label="Mejor salario mensual (bruto en ARS)"
-                type="text"
-                inputMode="numeric"
-                placeholder="1.500.000"
-                value={salaryDisplay}
-                onChange={handleSalaryChange}
-                error={errors.bestMonthlySalary}
-                helperText="Ingresá el importe bruto. Separador de miles: punto (ej: 1.500.000)"
-              />
-
-              <Select
-                label="Tipo de despido"
-                value={formData.dismissalType}
-                onChange={(e) => setFormData({ ...formData, dismissalType: e.target.value as any })}
-                options={[
-                  { value: 'without_cause', label: 'Despido sin causa' },
-                  { value: 'with_cause', label: 'Despido con causa' },
-                  { value: 'resignation', label: 'Renuncia' },
-                ]}
-              />
-
-              <div className="flex justify-end pt-4">
-                <Button onClick={handleNext} size="lg">
-                  Siguiente
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Step 2: Additional Options */}
-      {step === 2 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Paso 2: Opciones Adicionales</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              <Checkbox
-                label="¿Te dieron preaviso?"
-                checked={formData.preavisoGiven}
-                onChange={(e) => setFormData({ ...formData, preavisoGiven: e.target.checked })}
-                helperText="Marcá si tu empleador te notificó con anticipación"
-              />
-
-              <Checkbox
-                label="Simular régimen Ley 27.802 (reforma 2026)"
-                checked={formData.applyReform2026}
-                onChange={(e) => setFormData({ ...formData, applyReform2026: e.target.checked })}
-                helperText="Reduce la base ~15% como modelo de exclusión de variables. Ese régimen está en gran parte suspendido por cautelar; el default de la herramienta es LCT clásica."
-              />
-
-              <Checkbox
-                label="Modo comparación"
-                checked={comparisonMode}
-                onChange={(e) => setComparisonMode(e.target.checked)}
-                helperText="Mostrá LCT tradicional vs. simulación Ley 27.802 lado a lado"
-              />
-
-              <div className="flex justify-between pt-4">
-                <Button onClick={handleBack} variant="outline">
-                  Atrás
-                </Button>
-                <Button onClick={handleNext} size="lg">
-                  Calcular
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Step 3: Results */}
-      {step === 3 && result && (
-        <div className="space-y-5">
-
-          {/* ── Total ── */}
-          <div className="bg-brand-500 rounded-card px-8 py-10 text-center relative overflow-hidden">
-            {/* decorative circles */}
-            <div className="absolute -top-10 -right-10 w-48 h-48 bg-brand-400 rounded-full opacity-30 pointer-events-none" />
-            <div className="absolute -bottom-8 -left-8 w-36 h-36 bg-brand-600 rounded-full opacity-25 pointer-events-none" />
-            <div className="relative z-10">
-              <p className="text-white/70 text-sm font-semibold uppercase tracking-widest mb-3">
-                Indemnización Total
-              </p>
-              <p className="text-5xl sm:text-6xl font-black text-white mb-4 tracking-tight">
-                {formatCurrency(result.total)}
-              </p>
-              <span className="inline-block bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-pill">
-                Antigüedad: {result.seniorityYearsComputed} {result.seniorityYearsComputed === 1 ? 'año' : 'años'}
-                {result.seniorityMonths > 0 && `, ${result.seniorityMonths} ${result.seniorityMonths === 1 ? 'mes' : 'meses'}`}
-              </span>
-            </div>
-          </div>
-
-          {/* ── Desglose ── */}
-          <div className="bg-white border border-ink-100 rounded-card shadow-card overflow-hidden">
-            <div className="px-6 py-4 border-b border-ink-100">
-              <h3 className="font-black text-ink-900 text-lg tracking-tight">Desglose detallado</h3>
-            </div>
-            <div className="divide-y divide-ink-100">
-              {result.breakdown.map((item, index) => (
-                <div key={index} className="flex items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-4">
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-ink-900 text-sm leading-snug">{item.concept}</p>
-                    <p className="text-xs text-ink-400 mt-0.5 leading-snug">{item.description}</p>
-                  </div>
-                  <p className="font-black text-ink-900 text-sm sm:text-base flex-shrink-0">
-                    {formatCurrency(item.amount)}
-                  </p>
-                </div>
-              ))}
-            </div>
-            {/* Total row */}
-            <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 bg-brand-50 border-t-2 border-brand-200">
-              <p className="font-black text-ink-900">Total</p>
-              <p className="font-black text-brand-600 text-xl">{formatCurrency(result.total)}</p>
-            </div>
-
-            {result.metadata.notes.length > 0 && (
-              <div className="px-6 py-4 bg-amber-50 border-t border-amber-100">
-                <p className="font-bold text-ink-800 text-xs uppercase tracking-widest mb-2">Notas</p>
-                {result.metadata.notes.map((note, i) => (
-                  <p key={i} className="text-xs text-ink-600 leading-relaxed">• {note}</p>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* ── Comparación ── */}
-          {comparisonMode && comparisonResult && (
-            <div className="bg-white border border-ink-100 rounded-card shadow-card overflow-hidden">
-              <div className="px-6 py-4 border-b border-ink-100">
-                <h3 className="font-black text-ink-900 text-lg tracking-tight">Comparación: Tradicional vs Reforma 2026</h3>
-              </div>
-              <div className="p-4 sm:p-6">
-                <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4 mb-5">
-                  <div className="text-center p-5 bg-sand-100 rounded-card border border-ink-100">
-                    <p className="text-xs font-bold text-ink-400 uppercase tracking-widest mb-2">Régimen Tradicional</p>
-                    <p className="text-2xl font-black text-ink-900">
-                      {formatCurrency(formData.applyReform2026 ? comparisonResult.total : result.total)}
-                    </p>
-                  </div>
-                  <div className="text-center p-5 bg-brand-50 rounded-card border border-brand-100">
-                    <p className="text-xs font-bold text-brand-500 uppercase tracking-widest mb-2">Reforma 2026</p>
-                    <p className="text-2xl font-black text-brand-600">
-                      {formatCurrency(formData.applyReform2026 ? result.total : comparisonResult.total)}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-center bg-ink-50 rounded-btn py-3 px-4">
-                  <p className="text-sm text-ink-500">
-                    Diferencia:{' '}
-                    <span className="font-black text-ink-900">
-                      {formatCurrency(Math.abs(result.total - comparisonResult.total))}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── Acciones ── */}
-          <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-            <Button onClick={handleShare} variant="outline" className="w-full sm:w-auto justify-center">
-              <Share2 className="inline-block mr-2" size={15} />
-              Compartir
-            </Button>
-            <Button onClick={handleDownloadPDF} variant="outline" className="w-full sm:w-auto justify-center">
-              <FileText className="inline-block mr-2" size={15} />
-              Exportar PDF
-            </Button>
-            <Button onClick={resetCalculator} variant="ghost" className="w-full sm:w-auto justify-center">
-              <RefreshCw className="inline-block mr-2" size={15} />
-              Nuevo Cálculo
-            </Button>
-          </div>
-
-        </div>
-      )}
+      <div className="summary-data">
+        <p>{dateLabel(start)} al {dateLabel(end)} · {duration(output.elapsed)}</p>
+        <p>Sueldo bruto mensual <b>{formatCurrency(input.bestMonthlySalary)}</b></p>
+        <button className="under" onClick={()=>edit(false)}>Editar datos</button>
+      </div>
+      <h3>Desglose del cálculo</h3>
+      {output.breakdown.map((item,index)=><div key={item.concept} className="amount-row">
+        <div>{item.concept}<small>{index===0 && item.amount>0 ? 'Años computados para este rubro: '+output.seniorityYearsComputed : item.description}</small></div>
+        <b>{formatCurrency(item.amount)}</b>
+      </div>)}
+      <p className="note">Estimación orientativa. Revisá los supuestos con un profesional antes de tomar decisiones.</p>
+      {comparison ? <div className="compare"><h3>Simulación alternativa</h3>
+        <p>Base reducida un 15 % como hipótesis de comparación. No determina el régimen aplicable.</p>
+        <div className="amount-row">Base original <b>{formatCurrency(output.total)}</b></div>
+        <div className="amount-row">Con reducción <b>{formatCurrency(comparison.total)}</b></div>
+        <div className="amount-row">Diferencia <b>{formatCurrency(output.total-comparison.total)}</b></div>
+        <button className="under" onClick={()=>setComparison(null)}>Ocultar comparación</button>
+      </div>:<button className="under" onClick={()=>setComparison(calculateIndemnization({...input,applyReform2026:true}))}>Comparar con una base 15 % menor</button>}
+      <div className="actions">
+        <button className="primary" onClick={()=>window.print()}><Printer size={18}/>Imprimir o guardar como PDF</button>
+        <button onClick={share}><Share2 size={18}/>Compartir herramienta sin datos</button>
+        <button className="under" onClick={()=>edit(true)}>Borrar datos y empezar de cero</button>
+      </div>
+      <p role="status">{status}</p>
+    </section>
+  }
+  return <form className="sheet labor-form" onSubmit={submit}>
+    {guided && <div className="line step">Paso 2 de 2<span className="progress done"/></div>}
+    <h2 ref={title} tabIndex={-1}>Datos laborales</h2>
+    <label>Situación laboral
+      <select required value={kind} onChange={e=>{setKind(e.target.value);setNotice('')}}>
+        <option value="">Elegí tu situación</option>
+        {choices.map(([,key,label])=><option key={key} value={key}>{label}</option>)}
+      </select>
+    </label>
+    <div className="dates">
+      <label>Fecha de ingreso<input required type="date" max="9999-12-31" value={start} onChange={e=>setStart(e.target.value)}/></label>
+      <label>Fecha de egreso<input id="end-date" aria-invalid={!!(start && end && start>=end)} aria-describedby="date-error" required type="date" max="9999-12-31" value={end} onChange={e=>setEnd(e.target.value)}/></label>
     </div>
-  );
+    {start && end && start>=end && <p id="date-error" role="alert">El egreso debe ser posterior al ingreso.</p>}
+    <label>Mejor sueldo bruto mensual (ARS)
+      <input id="salary" required type="text" inputMode="decimal" autoComplete="off" placeholder="1.500.000,50" aria-invalid={!!error} aria-describedby="pay-help pay-error" value={salary}
+        onChange={e=>{setSalary(e.target.value);setError('')}}
+        onBlur={()=>{const n=parseSalary(salary);if(n)setSalary(salaryLabel(n))}}/>
+    </label>
+    <small id="pay-help">Antes de descuentos. Usá coma para los centavos. <a href="/guias/mejor-sueldo-normal-habitual" target="_blank" rel="noopener">¿Qué sueldo uso? ↗</a></small>
+    {kind==='without_cause' && <fieldset><legend>¿Te dieron preaviso?</legend>
+      <div className="answers">{[['yes','Sí'],['no','No']].map(([id,label])=><label key={id}><input type="radio" name="notice" value={id} checked={notice===id} required onChange={()=>setNotice(id)}/>{label}</label>)}</div>
+      <a className="under" href="/guias/preaviso" target="_blank" rel="noopener">Cómo saber si tuve preaviso ↗</a>
+    </fieldset>}
+    <p role="alert" id="pay-error">{error}</p>
+    <button className="primary" type="submit">Calcular mi estimación <ArrowRight size={20}/></button>
+    <div className="line"><small>Sin registro. No guardamos tu último cálculo.</small><button type="button" className="under" onClick={()=>edit(true)}>Borrar datos</button></div>
+  </form>
 }

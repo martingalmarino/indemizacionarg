@@ -39,31 +39,14 @@ export default function CalculatorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="bg-white">
-        <div className="bg-sand-100 border-b border-ink-100">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-            <p className="text-xs font-bold text-ink-400 uppercase tracking-widest mb-3">
-              Herramienta · LCT
-            </p>
-            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight mb-4">
-              Calculadora de indemnización por despido
-            </h1>
-            <p className="text-lg text-ink-500 leading-relaxed mb-3">
-              Completá fechas, el mejor sueldo mensual bruto y el tipo de egreso. La herramienta
-              estima antigüedad (Art. 245), preaviso, SAC sobre preaviso, integración del mes,
-              vacaciones proporcionales y SAC del semestre. Es un número orientativo: no sustituye
-              el recibo de liquidación ni el criterio de un abogado.
-            </p>
-            <ArticleByline updated={CONTENT_UPDATED} />
-          </div>
-        </div>
-
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="calc-page">
+        <div className="calc-wrap">
+          <h1>Calculadora de indemnización y liquidación final</h1>
           <CalculatorForm />
         </div>
-
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-12">
-          <article className="space-y-10">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-12" id="metodo">
+          <ArticleByline updated={CONTENT_UPDATED} />
+          <article className="space-y-10 story">
             <section>
               <h2 className="text-2xl font-black text-ink-900 tracking-tight mb-4 pb-3 border-b border-ink-100">
                 Qué datos pedimos y por qué
@@ -106,7 +89,7 @@ export default function CalculatorPage() {
               </h2>
               <p className="text-ink-600 leading-relaxed mb-4">
                 Caso: ingreso el 15/01/2020, egreso el 15/02/2026, mejor sueldo bruto $1.500.000,
-                despido sin causa, sin preaviso, régimen tradicional (casilla de reforma apagada).
+                despido sin causa, sin preaviso, sin reducción de base.
               </p>
               <div className="border border-ink-100 rounded-card overflow-hidden">
                 <table className="w-full text-sm">
@@ -138,7 +121,7 @@ export default function CalculatorPage() {
                 </table>
               </div>
               <p className="text-ink-600 leading-relaxed mt-4">
-                Si activás la simulación de la Ley 27.802, el mismo caso da{' '}
+                Si elegís comparar con la base reducida, el mismo caso da{' '}
                 <strong>{formatCurrency(reforma.total)}</strong> porque la herramienta reduce la base
                 un 15% (modelo de conceptos variables). Ese porcentaje no está escrito así en la
                 ley: es una aproximación del código. Además, el Art. 51 de la Ley 27.802 —que
@@ -177,7 +160,7 @@ export default function CalculatorPage() {
                 Cómo leer el resultado
               </h2>
               <p className="text-ink-600 leading-relaxed mb-4">
-                El total grande suma seis líneas. Si el preaviso figura en cero, o bien te avisaron
+                El total estimado suma seis líneas. Si el preaviso figura en cero, o bien te avisaron
                 con la anticipación legal, o el egreso no es un despido sin causa. La integración
                 del mes solo aparece si te echaron antes del último día del mes calendario. Las
                 vacaciones usan la escala de 14/21/28/35 días según antigüedad y el tramo del año
