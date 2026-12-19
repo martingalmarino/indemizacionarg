@@ -15,7 +15,7 @@ export default function PrivacidadPage() {
       title="Política de privacidad"
       description="Explica qué información usa este sitio, incluido Google AdSense y cookies de terceros, y cómo podés limitar la personalización de anuncios."
     >
-      <p className="text-sm text-ink-400">Sitio: {SITE_URL}. Responsable del tratamiento: Martín Galmarino ({SITE_EMAIL}).</p>
+      <p className="text-sm text-ink-400">Sitio: {SITE_URL}. Contacto para cuestiones de privacidad: Redacción Calculadora Laboral ({SITE_EMAIL}).</p>
 
       <section>
         <h2 className="text-xl font-black text-ink-900 mb-3">1. Qué datos se recogen</h2>
