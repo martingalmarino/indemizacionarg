@@ -27,7 +27,7 @@ const jsonLd = {
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'ARS' },
-  author: { '@type': 'Person', name: SITE_AUTHOR },
+  author: { '@type': 'Organization', name: SITE_AUTHOR },
   dateModified: CONTENT_UPDATED_ISO,
   url: `${SITE_URL}/calculadora-indemnizacion`,
 };
