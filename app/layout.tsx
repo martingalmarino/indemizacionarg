@@ -1,4 +1,4 @@
-import { Brand, BrandPreview } from '@/components/Brand';
+import { Brand } from '@/components/Brand';
 import { SiteHeader } from '@/components/SiteHeader';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
@@ -90,7 +90,6 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <BrandPreview>
         <div className="min-h-screen flex flex-col">
 
           {/* ── HEADER ── */}
@@ -165,7 +164,6 @@ export default function RootLayout({
           </footer>
 
         </div>
-      </BrandPreview>
       </body>
     </html>
   );
