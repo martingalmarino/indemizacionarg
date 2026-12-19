@@ -181,3 +181,60 @@ footer .text-ink-400,footer p,footer .text-ink-600,footer .text-ink-500 {color:#
   .amount-row small {margin:0}
   .summary-data,.note,.compare {margin:10px 0}
 }
+
+/* Identidad compartida. El pie solo invierte el contraste. */
+.signature {
+  --spot:#d95118;--paper-logo:#f8f8f2;
+  color:#103f3d;
+  display:inline-flex;align-items:center;gap:.38em;
+  font-size:22px;line-height:1;letter-spacing:-.055em;
+  white-space:nowrap;font-weight:600;
+}
+.dark-brand .signature {color:#f8f8f2;--spot:#ff9057;--paper-logo:#103f3d}
+.signature svg {width:1.92em;height:1.92em;flex:none}
+.signature b {font-weight:850}
+.sign-0 {font-weight:550}
+.sign-1 .brand-type,.sign-3 .brand-type {display:grid;gap:.06em}
+.sign-1 .brand-type {font-size:.87em;letter-spacing:-.04em;font-weight:750}
+.sign-1 b {letter-spacing:.21em;text-transform:uppercase;font-size:.76em}
+.sign-2 {font-size:20px;letter-spacing:-.045em;font-weight:800}
+.sign-2 b {font-weight:500}
+.sign-3 {font-family:Georgia,serif;font-size:23px;letter-spacing:-.045em;line-height:.91}
+.sign-3 b {font-style:italic;font-weight:400}
+.sign-4 {font-family:Georgia,serif;font-weight:700;letter-spacing:-.065em;font-size:25px}
+.sign-4 b {font-style:italic;font-weight:400}
+.sign-4 b:after {content:'.';color:var(--spot);font-weight:bold;font-size:1.3em}
+.sign-5 {font-weight:800;letter-spacing:-.062em}
+.sign-5 b {color:#af3e0e}
+.dark-brand .sign-5 b {color:var(--spot)}
+.brand-tools {position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:18px;background:#1c2728;color:white;font-size:14px;padding:8px;flex-wrap:wrap}
+.brand-tools div {display:flex;gap:4px}
+.brand-tools div button {width:34px;height:34px;border-radius:50%;background:#374345}
+.brand-tools button[aria-pressed=true] {background:#ff9057;color:#132322;font-weight:bold}
+.brand-tools a,.brand-tools>button {padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+.brand-book {width:min(1120px,96%);max-width:none;max-height:94dvh;overflow:auto;background:#f0f1ed;color:#103f3d;border-radius:20px;margin:auto;padding:24px}
+.brand-book::backdrop {background:#092524ab;backdrop-filter:blur(5px)}
+.brand-book .line {flex-wrap:nowrap;margin-bottom:18px}
+.brand-book h2 {font-size:clamp(18px,2vw,26px);line-height:1.16}
+.brand-book .line button {font-size:28px;line-height:1;width:40px;height:40px;flex:none;border-radius:50%;background:white}
+.brand-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.brand-grid button {border-radius:14px;overflow:hidden;border:1px solid #d3ded8}
+.brand-grid button:hover {outline:2px solid var(--rust)}
+.brand-label {font-weight:650;font-size:14px;display:flex;justify-content:space-between;padding:10px 16px;background:white}
+.sample {display:flex;align-items:center;justify-content:center;height:clamp(84px,14vh,145px);background:var(--paper)}
+.sample.dark-brand {background:var(--forest)}
+@media(max-width:1040px){
+  .brand-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .signature {font-size:19px}
+  .sign-4,.sign-3 {font-size:22px}
+}
+@media(max-width:700px){
+  .brand-grid {grid-template-columns:1fr}
+  .brand-book {padding:14px}
+  .brand-tools {font-size:12px;gap:6px 12px}
+  .brand-tools div {order:2;width:100%;justify-content:center}
+  .brand-tools div button {width:36px;height:36px}
+  .signature {font-size:clamp(16px,4.9vw,20px)}
+  .sign-4,.sign-3 {font-size:clamp(19px,5.6vw,23px)}
+}
+@media print {.brand-tools,.brand-book {display:none}}

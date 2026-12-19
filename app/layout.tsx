@@ -1,3 +1,4 @@
+import { Brand, BrandPreview } from '@/components/Brand';
 import { SiteHeader } from '@/components/SiteHeader';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
@@ -89,6 +90,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <BrandPreview>
         <div className="min-h-screen flex flex-col">
 
           {/* ── HEADER ── */}
@@ -102,20 +104,7 @@ export default function RootLayout({
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8">
               <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10">
                 <div className="col-span-2 sm:col-span-2 lg:col-span-2">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-9 h-9 bg-brand-500 rounded-xl flex items-center justify-center shadow-sm">
-                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="4" y="2" width="16" height="20" rx="2"/>
-                        <line x1="8" y1="7" x2="16" y2="7"/>
-                        <line x1="8" y1="11" x2="16" y2="11"/>
-                        <line x1="8" y1="15" x2="12" y2="15"/>
-                      </svg>
-                    </div>
-                    <div className="flex flex-col leading-none">
-                      <span className="font-black text-white text-[15px] tracking-tight">Calculadora</span>
-                      <span className="font-bold text-brand-400 text-[12px] tracking-wide uppercase mt-0.5">Laboral</span>
-                    </div>
-                  </div>
+                  <a href="/" className="dark-brand inline-flex mb-4"><Brand/></a>
                   <p className="text-sm text-ink-400 leading-relaxed max-w-xs">
                     Calculadora gratuita de indemnización por despido en Argentina, con guías sobre LCT, liquidación y reclamos. Cálculos orientativos.
                   </p>
@@ -176,6 +165,7 @@ export default function RootLayout({
           </footer>
 
         </div>
+      </BrandPreview>
       </body>
     </html>
   );
