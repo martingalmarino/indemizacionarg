@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { ArticleByline } from './ArticleByline';
 import { CalculatorCta } from './CalculatorCta';
 import { LegalDisclaimer } from './LegalDisclaimer';
-import { getRelatedGuides, guidePath, SITE_AUTHOR, SITE_URL } from '@/lib/guides';
+import { getRelatedGuides, guidePath, SITE_URL } from '@/lib/guides';
+
+const editorialName = 'Redacción Calculadora Laboral';
 
 export type TocItem = { href: string; label: string };
 
@@ -43,7 +45,7 @@ export function GuideLayout({
     dateModified: updatedIso,
     datePublished: updatedIso,
     inLanguage: 'es-AR',
-    author: { '@type': 'Person', name: SITE_AUTHOR, url: `${SITE_URL}/nosotros` },
+    author: { '@type': 'Organization', name: editorialName, url: `${SITE_URL}/nosotros` },
     publisher: {
       '@type': 'Organization',
       name: 'Calculadora Laboral Argentina',
@@ -82,7 +84,7 @@ export function GuideLayout({
               )}
             </h1>
             <p className="text-lg text-ink-500 leading-relaxed max-w-2xl mb-4">{description}</p>
-            <ArticleByline updated={updated} />
+            <ArticleByline updated={updated} editorialName={editorialName} />
           </div>
         </div>
 
