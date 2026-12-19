@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     'preaviso',
     'antiguedad',
   ],
-  authors: [{ name: 'Martín Galmarino', url: 'https://calculadoralaboral.com.ar/nosotros' }],
-  creator: 'Martín Galmarino',
+  authors: [{ name: 'Redacción Calculadora Laboral', url: 'https://calculadoralaboral.com.ar/nosotros' }],
+  creator: 'Redacción Calculadora Laboral',
   publisher: 'Calculadora Laboral Argentina',
   icons: {
     icon: [
@@ -157,7 +157,7 @@ export default function RootLayout({
               </div>
               <div className="pt-7 flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-left">
                 <p className="text-xs text-ink-600">© 2026 Calculadora Laboral Argentina. Todos los derechos reservados.</p>
-                <p className="text-xs text-ink-500">Desarrollado por <a href="/nosotros" className="hover:text-brand-400 transition-colors">Martín Galmarino</a></p>
+                <p className="text-xs text-ink-500">Por <a href="/nosotros" className="hover:text-brand-400 transition-colors">Redacción Calculadora Laboral</a></p>
                 
               </div>
             </div>
