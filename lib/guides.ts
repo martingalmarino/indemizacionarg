@@ -6,7 +6,7 @@ export type GuideMeta = {
   updatedIso: string;
 };
 
-export const SITE_AUTHOR = 'Martín Galmarino';
+export const SITE_AUTHOR = 'Redacción Calculadora Laboral';
 export const SITE_EMAIL = 'm.galmarino@gmail.com';
 export const SITE_URL = 'https://calculadoralaboral.com.ar';
 export const CONTENT_UPDATED = '1 de septiembre de 2026';
